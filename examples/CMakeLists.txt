@@ -389,3 +389,17 @@ build_lib_example(
     ${libpoint-to-point}
     ${libapplications}
 )
+
+build_lib_example(
+  NAME oran-nr-2-nr-dublin-four-xapp-stress-example
+  SOURCE_FILES oran-nr-2-nr-dublin-four-xapp-stress-example.cc
+  LIBRARIES_TO_LINK
+    ${liboran}
+    ${libnetwork}
+    ${libnr}
+    ${libmobility}
+    ${libenergy}
+    ${libinternet}
+    ${libpoint-to-point}
+    ${libapplications}
+)

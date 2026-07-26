@@ -801,6 +801,27 @@ main(int argc, char* argv[])
     uint32_t predHorizon = 5;
     double proactiveRiskThreshold = 0.65;
     double proactiveRsrpGuardDb = 10.0;
+    // If set (with --mode=proactive), Method becomes "proactive-gate-learned"
+    // instead of "proactive-gate": the noisy-OR gate's pRsrp term comes from
+    // this trained multi-KPI model instead of the deterministic kinematic
+    // projection. See workspace/ml/kpi_predictor/train_kpi_response.py.
+    std::string kpiResponseRsrpOnnxPath = "";
+    // If set (with --mode=proactive), Method becomes "proactive-gate-learned-lstm"
+    // instead of "proactive-gate": same ablation as kpiResponseRsrpOnnxPath, but
+    // the pRsrp term comes from the LSTM (history-conditioned) model instead of
+    // the single-tick MLP. Mutually exclusive with kpiResponseRsrpOnnxPath --
+    // if both are set, this one wins. See
+    // workspace/ml/kpi_predictor/train_kpi_response_lstm.py.
+    std::string kpiResponseRsrpLstmOnnxPath = "";
+    // If set (with --mode=proactive and a non-empty kpiResponseRsrpOnnxPath),
+    // Method becomes "proactive-gate-rl" instead of "proactive-gate-learned":
+    // a model-based one-step-lookahead reward policy (reward(ALLOW) vs
+    // reward(SUPPRESS), both from the same learned RSRP model) replaces the
+    // noisy-OR-likelihood-vs-threshold decision rule. See
+    // OranCmmConflictTriageNr::ComputeRlPolicyDecision.
+    bool useRlGate = false;
+    double rlEnergyValue = 2.4;
+    double rlPenaltyWeight = 1.0;
     std::string groundTruthPath = ""; // if set, dump real MRO training data (workspace/ml/mro_dqn/)
     std::string losTracePath = "";    // LOS/NLOS RSRP trace CSV (empty = disabled)
     bool useOnnxEs = false;           // opt-in: DQN ONNX ES instead of rule-based
@@ -856,6 +877,25 @@ main(int argc, char* argv[])
     cmd.AddValue("proactive-risk-threshold",
                  "Noisy-OR conflict likelihood threshold for suppressing risky ES commands",
                  proactiveRiskThreshold);
+    cmd.AddValue("kpi-response-rsrp-onnx-path",
+                 "ONNX path for the learned KPI-response RSRP model; if set (with "
+                 "--mode=proactive), switches Method to \"proactive-gate-learned\", or to "
+                 "\"proactive-gate-rl\" if --use-rl-gate is also set",
+                 kpiResponseRsrpOnnxPath);
+    cmd.AddValue("kpi-response-rsrp-lstm-onnx-path",
+                 "ONNX path for the LSTM KPI-response RSRP model; if set (with "
+                 "--mode=proactive), switches Method to \"proactive-gate-learned-lstm\" "
+                 "(mutually exclusive with --kpi-response-rsrp-onnx-path -- wins if both set)",
+                 kpiResponseRsrpLstmOnnxPath);
+    cmd.AddValue("use-rl-gate",
+                 "With --mode=proactive and a set --kpi-response-rsrp-onnx-path, use the "
+                 "model-based RL reward policy (Method=\"proactive-gate-rl\") instead of the "
+                 "noisy-OR-likelihood threshold policy",
+                 useRlGate);
+    cmd.AddValue("rl-energy-value", "RL reward for allowing an ES TxPower cut (dB-equivalent)",
+                rlEnergyValue);
+    cmd.AddValue("rl-penalty-weight", "RL reward cost per dB of predicted RSRP violation depth",
+                rlPenaltyWeight);
     cmd.AddValue("proactive-rsrp-guard-db",
                  "RSRP guard band used by the proactive noisy-OR runtime-risk evidence",
                  proactiveRsrpGuardDb);
@@ -1332,22 +1372,29 @@ main(int argc, char* argv[])
                                   UintegerValue(predHorizon),
                                   "MinRsrpSamples",
                                   UintegerValue(1));
+        // kpiResponseRsrpLstmOnnxPath takes priority over kpiResponseRsrpOnnxPath
+        // if both are set -- the two are mutually exclusive gate
+        // instantiations, not combinable in one run.
+        const std::string gateMethod =
+            !kpiResponseRsrpLstmOnnxPath.empty()
+                ? "proactive-gate-learned-lstm"
+                : (kpiResponseRsrpOnnxPath.empty()
+                       ? "proactive-gate"
+                       : (useRlGate ? "proactive-gate-rl" : "proactive-gate-learned"));
+        // Set via Config::SetDefault, not SetConflictMitigationModule's
+        // n0..n7 attribute-pair list below -- that's already at its 8-pair
+        // limit (see helper/oran-helper.h). Harmless when Method isn't
+        // "proactive-gate-rl"/"proactive-gate-learned-lstm": these
+        // attributes are simply unused.
+        Config::SetDefault("ns3::OranCmmConflictTriageNr::RlEnergyValue",
+                           DoubleValue(rlEnergyValue));
+        Config::SetDefault("ns3::OranCmmConflictTriageNr::RlPenaltyWeight",
+                           DoubleValue(rlPenaltyWeight));
+        Config::SetDefault("ns3::OranCmmConflictTriageNr::KpiResponseRsrpLstmOnnxPath",
+                           StringValue(kpiResponseRsrpLstmOnnxPath));
         if (conflictLog.empty())
             oranHelper->SetConflictMitigationModule("ns3::OranCmmConflictTriageNr", "Method",
-                                                     StringValue("proactive-gate"),
-                                                     "ProactiveRiskThreshold",
-                                                     DoubleValue(proactiveRiskThreshold),
-                                                     "ProactiveRsrpGuardDb",
-                                                     DoubleValue(proactiveRsrpGuardDb),
-                                                     "ProactiveCellCapacityMbps",
-                                                     DoubleValue(enbCapacityMbps),
-                                                     "PredictionHorizonCycles",
-                                                     UintegerValue(predHorizon),
-                                                     "LmIntervalSec",
-                                                     DoubleValue(lmInterval));
-        else
-            oranHelper->SetConflictMitigationModule("ns3::OranCmmConflictTriageNr", "Method",
-                                                     StringValue("proactive-gate"),
+                                                     StringValue(gateMethod),
                                                      "ProactiveRiskThreshold",
                                                      DoubleValue(proactiveRiskThreshold),
                                                      "ProactiveRsrpGuardDb",
@@ -1358,6 +1405,23 @@ main(int argc, char* argv[])
                                                      UintegerValue(predHorizon),
                                                      "LmIntervalSec",
                                                      DoubleValue(lmInterval),
+                                                     "KpiResponseRsrpOnnxPath",
+                                                     StringValue(kpiResponseRsrpOnnxPath));
+        else
+            oranHelper->SetConflictMitigationModule("ns3::OranCmmConflictTriageNr", "Method",
+                                                     StringValue(gateMethod),
+                                                     "ProactiveRiskThreshold",
+                                                     DoubleValue(proactiveRiskThreshold),
+                                                     "ProactiveRsrpGuardDb",
+                                                     DoubleValue(proactiveRsrpGuardDb),
+                                                     "ProactiveCellCapacityMbps",
+                                                     DoubleValue(enbCapacityMbps),
+                                                     "PredictionHorizonCycles",
+                                                     UintegerValue(predHorizon),
+                                                     "LmIntervalSec",
+                                                     DoubleValue(lmInterval),
+                                                     "KpiResponseRsrpOnnxPath",
+                                                     StringValue(kpiResponseRsrpOnnxPath),
                                                      "ConflictLogFile",
                                                      StringValue(conflictLog));
     }

@@ -23,7 +23,9 @@
 #include "ns3/vector.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <fstream>
 #include <limits>
 #include <map>
 #include <set>
@@ -75,7 +77,8 @@ OranCmmConflictTriageNr::GetTypeId()
             .SetParent<OranCmm>()
             .AddConstructor<OranCmmConflictTriageNr>()
             .AddAttribute("Method",
-                          "Mitigation mechanism: cancel | dampen | priority | qacm",
+                          "Mitigation mechanism: cancel | dampen | priority | qacm | "
+                          "proactive-gate | proactive-gate-learned | proactive-gate-rl",
                           StringValue("priority"),
                           MakeStringAccessor(&OranCmmConflictTriageNr::m_method),
                           MakeStringChecker())
@@ -165,7 +168,41 @@ OranCmmConflictTriageNr::GetTypeId()
                           "Columns: time_s,enb_e2id,icp,type,conflicting,affected,winner.",
                           StringValue(""),
                           MakeStringAccessor(&OranCmmConflictTriageNr::m_conflictLogFile),
-                          MakeStringChecker());
+                          MakeStringChecker())
+            .AddAttribute("KpiResponseRsrpOnnxPath",
+                          "ONNX model path for the learned KPI-response RSRP predictor used by "
+                          "Method=\"proactive-gate-learned\" and Method=\"proactive-gate-rl\" "
+                          "(empty = disabled, falls back to the deterministic pRsrp term). See "
+                          "workspace/ml/kpi_predictor/train_kpi_response.py.",
+                          StringValue(""),
+                          MakeStringAccessor(&OranCmmConflictTriageNr::SetKpiResponseRsrpOnnxPath),
+                          MakeStringChecker())
+            .AddAttribute("KpiResponseRsrpLstmOnnxPath",
+                          "ONNX model path for the LSTM counterpart of the KPI-response RSRP "
+                          "predictor, used by Method=\"proactive-gate-learned-lstm\" (empty = "
+                          "disabled, falls back to the deterministic pRsrp term). Mutually "
+                          "exclusive with KpiResponseRsrpOnnxPath -- the two are separate gate "
+                          "instantiations. See "
+                          "workspace/ml/kpi_predictor/train_kpi_response_lstm.py.",
+                          StringValue(""),
+                          MakeStringAccessor(&OranCmmConflictTriageNr::SetKpiResponseRsrpLstmOnnxPath),
+                          MakeStringChecker())
+            .AddAttribute("RlEnergyValue",
+                          "Method=\"proactive-gate-rl\" only: reward assigned to letting an ES "
+                          "TxPower-decrease command through, in dB-equivalent units comparable "
+                          "to predicted RSRP violation depth. Calibrate to the empirical mean "
+                          "incremental RSRP cost of allowing vs suppressing across harvested "
+                          "data for an expected-value-neutral operating point.",
+                          DoubleValue(2.4),
+                          MakeDoubleAccessor(&OranCmmConflictTriageNr::m_rlEnergyValue),
+                          MakeDoubleChecker<double>())
+            .AddAttribute("RlPenaltyWeight",
+                          "Method=\"proactive-gate-rl\" only: cost per dB of predicted RSRP "
+                          "violation depth (predicted RSRP below the QoS floor), in the same "
+                          "reward units as RlEnergyValue.",
+                          DoubleValue(1.0),
+                          MakeDoubleAccessor(&OranCmmConflictTriageNr::m_rlPenaltyWeight),
+                          MakeDoubleChecker<double>(0.0));
     return tid;
 }
 
@@ -433,6 +470,32 @@ OranCmmConflictTriageNr::GetNrCellScopeFraction(uint64_t e2NodeId) const
     return totalUes > 0 ? static_cast<double>(cellUes) / totalUes : 0.0;
 }
 
+uint32_t
+OranCmmConflictTriageNr::GetNrUeCountForEnb(uint64_t e2NodeId) const
+{
+    if (m_nearRtRic == nullptr)
+        return 0;
+
+    Ptr<OranDataRepository> data = m_nearRtRic->Data();
+    bool foundCell = false;
+    uint16_t cellId = 0;
+    std::tie(foundCell, cellId) = data->GetNrGnbCellInfo(e2NodeId);
+    if (!foundCell)
+        return 0;
+
+    uint32_t cellUes = 0;
+    for (auto ueId : data->GetNrUeE2NodeIds())
+    {
+        bool foundUe = false;
+        uint16_t ueCell = 0;
+        uint16_t ueRnti = 0;
+        std::tie(foundUe, ueCell, ueRnti) = data->GetNrUeCellInfo(ueId);
+        if (foundUe && ueCell == cellId)
+            cellUes++;
+    }
+    return cellUes;
+}
+
 OranCmmConflictTriageNr::FutureCellPrediction
 OranCmmConflictTriageNr::PredictFutureCellState(uint64_t e2NodeId, double proposedDeltaDb) const
 {
@@ -624,6 +687,216 @@ OranCmmConflictTriageNr::ComputeKpiEvidence(const std::string& icp,
     return static_cast<double>(affectedManagedKpis) / it->second.size();
 }
 
+void
+OranCmmConflictTriageNr::SetKpiResponseRsrpOnnxPath(const std::string& path)
+{
+    if (path.empty())
+        return;
+    std::ifstream f(path.c_str());
+    NS_ABORT_MSG_IF(!f.good(),
+                    "KpiResponseRsrpOnnxPath \"" << path << "\" not found. Export it with "
+                        << "workspace/ml/kpi_predictor/export_onnx.py.");
+    m_kpiResponseRsrpSession = Ort::Session(m_env, path.c_str(), Ort::SessionOptions{});
+    m_kpiResponseRsrpEnabled = true;
+}
+
+double
+OranCmmConflictTriageNr::RunKpiResponseRsrpModel(uint64_t e2NodeId, double proposedTxpDeltaDb) const
+{
+    // Feature order MUST match train_kpi_response.py's FEATURE_NAMES exactly:
+    // STATE_COLS (cio_db, ttt_ms, hys_db, ret_deg, n_ues, min_rsrp_dbm,
+    // demand_mbps, capacity_mbps) then delta_{txp_dbm,cio_db,ttt_ms,ret_deg}.
+    // This call path only proposes a TxPower change, so the other three
+    // deltas are 0.
+    //
+    // delta_txp_dbm is clamped to +-1 dB: every training example had
+    // |delta_txp_dbm| <= 1 (xApp StepSize is always 1dB), and this model is
+    // an MLPRegressor, which -- unlike the RandomForest models elsewhere in
+    // this file -- does not plateau outside its training range but keeps
+    // extrapolating its learned gradient, producing physically nonsensical
+    // output for large deltas (e.g. -451dBm at delta=-20 in testing). The
+    // real callers here only ever pass a single xApp step (+-1dB), so this
+    // clamp is not expected to bind in practice; it exists so a future
+    // caller proposing a larger delta fails safe instead of getting a
+    // meaningless prediction. See train_kpi_response.py's docstring.
+    const OranNrCellControlParams cp = GetNrCellControlParameters(e2NodeId);
+    const double clampedTxpDeltaDb = std::max(-1.0, std::min(1.0, proposedTxpDeltaDb));
+    std::vector<float> input{
+        static_cast<float>(cp.cioDb),
+        static_cast<float>(cp.tttSec * 1000.0),
+        static_cast<float>(cp.hysDb),
+        static_cast<float>(cp.retDeg),
+        static_cast<float>(GetNrUeCountForEnb(e2NodeId)),
+        static_cast<float>(GetWorstServingRsrpForEnb(e2NodeId)),
+        static_cast<float>(GetNrDemandMbpsForGnb(e2NodeId)),
+        static_cast<float>(m_proactiveCellCapacityMbps),
+        static_cast<float>(clampedTxpDeltaDb),
+        0.0f,
+        0.0f,
+        0.0f,
+    };
+
+    std::array<int64_t, 2> shape{1, static_cast<int64_t>(input.size())};
+    Ort::Value tensor = Ort::Value::CreateTensor<float>(
+        m_memoryInfo, input.data(), input.size(), shape.data(), shape.size());
+    const auto inputName = m_kpiResponseRsrpSession.GetInputNameAllocated(0UL, m_allocator);
+    std::array<const char*, 1> inputNames{inputName.get()};
+    const auto outputName = m_kpiResponseRsrpSession.GetOutputNameAllocated(0UL, m_allocator);
+    std::array<const char*, 1> outputNames{outputName.get()};
+    auto output = m_kpiResponseRsrpSession.Run(Ort::RunOptions{},
+                                               inputNames.data(),
+                                               &tensor,
+                                               1,
+                                               outputNames.data(),
+                                               1);
+    return static_cast<double>(*output[0].GetTensorData<float>());
+}
+
+void
+OranCmmConflictTriageNr::SetKpiResponseRsrpLstmOnnxPath(const std::string& path)
+{
+    if (path.empty())
+        return;
+    std::ifstream f(path.c_str());
+    NS_ABORT_MSG_IF(!f.good(),
+                    "KpiResponseRsrpLstmOnnxPath \"" << path << "\" not found. Export it with "
+                        << "workspace/ml/kpi_predictor/export_lstm_onnx.py.");
+    m_kpiResponseLstmSession = Ort::Session(m_env, path.c_str(), Ort::SessionOptions{});
+    m_kpiResponseLstmEnabled = true;
+}
+
+void
+OranCmmConflictTriageNr::UpdateRsrpHistoryBuffer()
+{
+    const Time now = Simulator::Now();
+    if (now == m_lastHistoryUpdateTime)
+        return; // already updated this cycle (Filter() can run more than once per tick)
+    m_lastHistoryUpdateTime = now;
+
+    if (m_nearRtRic == nullptr)
+        return;
+    Ptr<OranDataRepository> data = m_nearRtRic->Data();
+
+    for (auto e2NodeId : data->GetNrGnbE2NodeIds())
+    {
+        // Same 8 features and same accessors as RunKpiResponseRsrpModel's
+        // STATE_COLS -- deliberately no new OranDataRepository access.
+        const OranNrCellControlParams cp = GetNrCellControlParameters(e2NodeId);
+        std::array<float, kRsrpHistorySeqLen> snapshot{
+            static_cast<float>(cp.cioDb),
+            static_cast<float>(cp.tttSec * 1000.0),
+            static_cast<float>(cp.hysDb),
+            static_cast<float>(cp.retDeg),
+            static_cast<float>(GetNrUeCountForEnb(e2NodeId)),
+            static_cast<float>(GetWorstServingRsrpForEnb(e2NodeId)),
+            static_cast<float>(GetNrDemandMbpsForGnb(e2NodeId)),
+            static_cast<float>(m_proactiveCellCapacityMbps),
+        };
+
+        auto& buf = m_rsrpHistoryBuffer[e2NodeId];
+        buf.push_back(snapshot);
+        while (buf.size() > kRsrpHistoryWindow)
+            buf.pop_front();
+    }
+}
+
+double
+OranCmmConflictTriageNr::RunKpiResponseLstmRsrpModel(uint64_t e2NodeId,
+                                                     double proposedTxpDeltaDb) const
+{
+    // Same +-1dB clamp rationale as RunKpiResponseRsrpModel -- see that
+    // method's comment.
+    const double clampedTxpDeltaDb = std::max(-1.0, std::min(1.0, proposedTxpDeltaDb));
+
+    auto it = m_rsrpHistoryBuffer.find(e2NodeId);
+    NS_ABORT_MSG_IF(it == m_rsrpHistoryBuffer.end() || it->second.empty(),
+                    "RunKpiResponseLstmRsrpModel called for e2NodeId=" << e2NodeId
+                        << " before UpdateRsrpHistoryBuffer ever populated it this run -- "
+                        << "UpdateRsrpHistoryBuffer must run at least once (top of Filter()) "
+                        << "before the gate can query this cell.");
+    const auto& buf = it->second;
+
+    // Pad by repeating the earliest available sample if the window isn't
+    // full yet (only happens in the first few cycles of a run).
+    std::vector<float> seqData;
+    seqData.reserve(kRsrpHistoryWindow * kRsrpHistorySeqLen);
+    const std::size_t padCount = kRsrpHistoryWindow - buf.size();
+    for (std::size_t i = 0; i < padCount; ++i)
+        seqData.insert(seqData.end(), buf.front().begin(), buf.front().end());
+    for (const auto& sample : buf)
+        seqData.insert(seqData.end(), sample.begin(), sample.end());
+
+    std::array<float, 4> staticData{
+        static_cast<float>(clampedTxpDeltaDb),
+        0.0f,
+        0.0f,
+        0.0f,
+    };
+
+    std::array<int64_t, 3> seqShape{1, static_cast<int64_t>(kRsrpHistoryWindow),
+                                    static_cast<int64_t>(kRsrpHistorySeqLen)};
+    std::array<int64_t, 2> staticShape{1, static_cast<int64_t>(staticData.size())};
+    std::array<Ort::Value, 2> inputTensors{
+        Ort::Value::CreateTensor<float>(m_memoryInfo, seqData.data(), seqData.size(),
+                                        seqShape.data(), seqShape.size()),
+        Ort::Value::CreateTensor<float>(m_memoryInfo, staticData.data(), staticData.size(),
+                                        staticShape.data(), staticShape.size()),
+    };
+    // Fixed names, matching export_lstm_onnx.py's input_names=["seq","static"],
+    // output_names=["rsrp"] -- no need for GetInputNameAllocated lookups since
+    // this graph (unlike the MLP's) was authored by us with known names.
+    std::array<const char*, 2> inputNames{"seq", "static"};
+    std::array<const char*, 1> outputNames{"rsrp"};
+    auto output = m_kpiResponseLstmSession.Run(Ort::RunOptions{},
+                                               inputNames.data(),
+                                               inputTensors.data(),
+                                               2,
+                                               outputNames.data(),
+                                               1);
+    return static_cast<double>(*output[0].GetTensorData<float>());
+}
+
+bool
+OranCmmConflictTriageNr::ComputeRlPolicyDecision(uint64_t e2NodeId,
+                                                 double proposedDeltaDb,
+                                                 double* rewardAllowOut,
+                                                 double* rewardSuppressOut) const
+{
+    double predictedRsrpAllow;
+    double predictedRsrpSuppress;
+    if (m_kpiResponseRsrpEnabled)
+    {
+        predictedRsrpAllow = RunKpiResponseRsrpModel(e2NodeId, proposedDeltaDb);
+        predictedRsrpSuppress = RunKpiResponseRsrpModel(e2NodeId, 0.0);
+    }
+    else
+    {
+        // Same deterministic kinematic fallback as Method="proactive-gate"
+        // when no learned model is loaded.
+        FutureCellPrediction future = PredictFutureCellState(e2NodeId, proposedDeltaDb);
+        predictedRsrpAllow = (future.valid && future.servedUes > 0)
+                                 ? future.worstPredictedRsrpDbm
+                                 : GetWorstServingRsrpForEnb(e2NodeId) + proposedDeltaDb;
+        FutureCellPrediction futureNoop = PredictFutureCellState(e2NodeId, 0.0);
+        predictedRsrpSuppress = (futureNoop.valid && futureNoop.servedUes > 0)
+                                    ? futureNoop.worstPredictedRsrpDbm
+                                    : GetWorstServingRsrpForEnb(e2NodeId);
+    }
+
+    const double violationAllow = std::max(0.0, kRsrpQosThresholdDbm - predictedRsrpAllow);
+    const double violationSuppress = std::max(0.0, kRsrpQosThresholdDbm - predictedRsrpSuppress);
+
+    const double rewardAllow = m_rlEnergyValue - m_rlPenaltyWeight * violationAllow;
+    const double rewardSuppress = 0.0 - m_rlPenaltyWeight * violationSuppress;
+
+    if (rewardAllowOut != nullptr)
+        *rewardAllowOut = rewardAllow;
+    if (rewardSuppressOut != nullptr)
+        *rewardSuppressOut = rewardSuppress;
+
+    return rewardSuppress > rewardAllow;
+}
+
 double
 OranCmmConflictTriageNr::ComputeProactiveConflictLikelihood(
     uint64_t e2NodeId,
@@ -658,6 +931,28 @@ OranCmmConflictTriageNr::ComputeProactiveConflictLikelihood(
     double pRsrp = 1.0 - (predictedMarginDb / m_proactiveRsrpGuardDb);
     pRsrp = std::max(0.0, std::min(1.0, pRsrp));
 
+    // Learned override: everything above (pIcp, pKpi, pSeverity, pScope) and
+    // everything below (pLoad, noisy-OR combination) stays identical to
+    // Method="proactive-gate" -- only pRsrp's source differs, so the two
+    // methods are a clean ablation (deterministic kinematic/pathloss
+    // projection vs. the trained multi-KPI model) rather than two
+    // differently-shaped gates.
+    if (m_method == "proactive-gate-learned" && m_kpiResponseRsrpEnabled && icp == "TxPower")
+    {
+        double learnedRsrp = RunKpiResponseRsrpModel(e2NodeId, proposedDeltaDb);
+        double learnedMarginDb = learnedRsrp - kRsrpQosThresholdDbm;
+        pRsrp = std::max(0.0, std::min(1.0, 1.0 - (learnedMarginDb / m_proactiveRsrpGuardDb)));
+    }
+
+    // Same ablation logic as the MLP override above, using the LSTM's
+    // history-conditioned prediction instead of a single-tick one.
+    if (m_method == "proactive-gate-learned-lstm" && m_kpiResponseLstmEnabled && icp == "TxPower")
+    {
+        double learnedRsrp = RunKpiResponseLstmRsrpModel(e2NodeId, proposedDeltaDb);
+        double learnedMarginDb = learnedRsrp - kRsrpQosThresholdDbm;
+        pRsrp = std::max(0.0, std::min(1.0, 1.0 - (learnedMarginDb / m_proactiveRsrpGuardDb)));
+    }
+
     double pLoad = future.valid
                        ? future.loadFraction
                        : std::max(0.0,
@@ -688,11 +983,15 @@ OranCmmConflictTriageNr::Filter(
     NS_ABORT_MSG_IF(m_nearRtRic == nullptr,
                     "Attempting to run ConflictTriageNr CMM with NULL Near-RT RIC");
 
+    if (m_method == "proactive-gate-learned-lstm")
+        UpdateRsrpHistoryBuffer();
+
     std::set<std::string> allActiveRoles;
     for (const auto& entry : inputCommands)
         allActiveRoles.insert(LmToXappRole(std::get<0>(entry.first)));
 
-    if (m_method == "proactive-gate")
+    if (m_method == "proactive-gate" || m_method == "proactive-gate-learned" ||
+        m_method == "proactive-gate-rl" || m_method == "proactive-gate-learned-lstm")
     {
         std::set<uint64_t> predictorTargets;
         for (const auto& entry : inputCommands)
@@ -751,29 +1050,47 @@ OranCmmConflictTriageNr::Filter(
                                    if (!txp || txp->GetPowerDeltaDb() >= 0.0)
                                        return false;
 
-                                   std::vector<double> evidence;
-                                   double likelihood = ComputeProactiveConflictLikelihood(
-                                       txp->GetTargetE2NodeId(),
-                                       role,
-                                       "TxPower",
-                                       txp->GetPowerDeltaDb(),
-                                       allActiveRoles,
-                                       &evidence);
-
+                                   bool suppress;
                                    std::ostringstream msg;
                                    msg << "[GATE] t=" << Simulator::Now().GetSeconds()
                                        << "s e2=" << txp->GetTargetE2NodeId()
                                        << " xapp=" << role
-                                       << " icp=TxPower delta=" << txp->GetPowerDeltaDb()
-                                       << " likelihood=" << likelihood
-                                       << " evidence={icp=" << evidence[0]
-                                       << ",kpi=" << evidence[1]
-                                       << ",severity=" << evidence[2]
-                                       << ",scope=" << evidence[3]
-                                       << ",runtime=" << evidence[4] << "}"
-                                       << " threshold=" << m_proactiveRiskThreshold;
+                                       << " icp=TxPower delta=" << txp->GetPowerDeltaDb();
 
-                                   if (likelihood >= m_proactiveRiskThreshold)
+                                   if (m_method == "proactive-gate-rl")
+                                   {
+                                       double rewardAllow = 0.0;
+                                       double rewardSuppress = 0.0;
+                                       suppress = ComputeRlPolicyDecision(txp->GetTargetE2NodeId(),
+                                                                          txp->GetPowerDeltaDb(),
+                                                                          &rewardAllow,
+                                                                          &rewardSuppress);
+                                       msg << " reward_allow=" << rewardAllow
+                                           << " reward_suppress=" << rewardSuppress
+                                           << " energy_value=" << m_rlEnergyValue
+                                           << " penalty_weight=" << m_rlPenaltyWeight;
+                                   }
+                                   else
+                                   {
+                                       std::vector<double> evidence;
+                                       double likelihood = ComputeProactiveConflictLikelihood(
+                                           txp->GetTargetE2NodeId(),
+                                           role,
+                                           "TxPower",
+                                           txp->GetPowerDeltaDb(),
+                                           allActiveRoles,
+                                           &evidence);
+                                       suppress = (likelihood >= m_proactiveRiskThreshold);
+                                       msg << " likelihood=" << likelihood
+                                           << " evidence={icp=" << evidence[0]
+                                           << ",kpi=" << evidence[1]
+                                           << ",severity=" << evidence[2]
+                                           << ",scope=" << evidence[3]
+                                           << ",runtime=" << evidence[4] << "}"
+                                           << " threshold=" << m_proactiveRiskThreshold;
+                                   }
+
+                                   if (suppress)
                                    {
                                        msg << " decision=SUPPRESS";
                                        std::cout << msg.str() << "\n";
@@ -1066,7 +1383,8 @@ OranCmmConflictTriageNr::Filter(
                 if (bestCmd)
                     result.push_back(bestCmd);
             }
-            else if (m_method == "qacm" || m_method == "proactive-gate")
+            else if (m_method == "qacm" || m_method == "proactive-gate" ||
+                     m_method == "proactive-gate-learned" || m_method == "proactive-gate-rl")
             {
                 double worstRsrp  = GetWorstServingRsrpForEnb(e2NodeId);
                 double margin     = worstRsrp - kRsrpQosThresholdDbm;

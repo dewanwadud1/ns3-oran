@@ -669,6 +669,244 @@ OranDataRepositorySqlite::GetNrUeAppDemand(uint64_t e2NodeId)
 }
 
 void
+OranDataRepositorySqlite::SaveNrGnbSinr(uint64_t e2NodeId, Time t, double sinrDb)
+{
+    NS_LOG_FUNCTION(this << e2NodeId << t << sinrDb);
+
+    if (!m_active || !IsNodeRegistered(e2NodeId))
+        return;
+
+    sqlite3_stmt* stmt = nullptr;
+    sqlite3_prepare_v2(m_db, m_queryStmtsStrings[INSERT_NR_GNB_SINR].c_str(), -1, &stmt, nullptr);
+
+    sqlite3_bind_int64(stmt, 1, e2NodeId);
+    sqlite3_bind_int64(stmt, 2, t.GetTimeStep());
+    sqlite3_bind_double(stmt, 3, sinrDb);
+
+    int rc = sqlite3_step(stmt);
+    CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId, t.GetTimeStep(), sinrDb));
+    sqlite3_finalize(stmt);
+}
+
+double
+OranDataRepositorySqlite::GetNrGnbSinr(uint64_t e2NodeId)
+{
+    NS_LOG_FUNCTION(this << e2NodeId);
+    double sinrDb = 0.0;
+
+    if (m_active && IsNodeRegistered(e2NodeId))
+    {
+        sqlite3_stmt* stmt = nullptr;
+        sqlite3_prepare_v2(m_db, m_queryStmtsStrings[GET_NR_GNB_SINR].c_str(), -1, &stmt, nullptr);
+
+        sqlite3_bind_int64(stmt, 1, e2NodeId);
+
+        int rc;
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW)
+        {
+            sinrDb = sqlite3_column_double(stmt, 0);
+        }
+
+        CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId));
+        sqlite3_finalize(stmt);
+    }
+
+    return sinrDb;
+}
+
+void
+OranDataRepositorySqlite::SaveNrGnbCdr(uint64_t e2NodeId, Time t, double cdr)
+{
+    NS_LOG_FUNCTION(this << e2NodeId << t << cdr);
+
+    if (!m_active || !IsNodeRegistered(e2NodeId))
+        return;
+
+    sqlite3_stmt* stmt = nullptr;
+    sqlite3_prepare_v2(m_db, m_queryStmtsStrings[INSERT_NR_GNB_CDR].c_str(), -1, &stmt, nullptr);
+
+    sqlite3_bind_int64(stmt, 1, e2NodeId);
+    sqlite3_bind_int64(stmt, 2, t.GetTimeStep());
+    sqlite3_bind_double(stmt, 3, cdr);
+
+    int rc = sqlite3_step(stmt);
+    CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId, t.GetTimeStep(), cdr));
+    sqlite3_finalize(stmt);
+}
+
+double
+OranDataRepositorySqlite::GetNrGnbCdr(uint64_t e2NodeId)
+{
+    NS_LOG_FUNCTION(this << e2NodeId);
+    double cdr = 0.0;
+
+    if (m_active && IsNodeRegistered(e2NodeId))
+    {
+        sqlite3_stmt* stmt = nullptr;
+        sqlite3_prepare_v2(m_db, m_queryStmtsStrings[GET_NR_GNB_CDR].c_str(), -1, &stmt, nullptr);
+
+        sqlite3_bind_int64(stmt, 1, e2NodeId);
+
+        int rc;
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW)
+        {
+            cdr = sqlite3_column_double(stmt, 0);
+        }
+
+        CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId));
+        sqlite3_finalize(stmt);
+    }
+
+    return cdr;
+}
+
+void
+OranDataRepositorySqlite::SaveNrGnbHsr(uint64_t e2NodeId, Time t, double hsr)
+{
+    NS_LOG_FUNCTION(this << e2NodeId << t << hsr);
+
+    if (!m_active || !IsNodeRegistered(e2NodeId))
+        return;
+
+    sqlite3_stmt* stmt = nullptr;
+    sqlite3_prepare_v2(m_db, m_queryStmtsStrings[INSERT_NR_GNB_HSR].c_str(), -1, &stmt, nullptr);
+
+    sqlite3_bind_int64(stmt, 1, e2NodeId);
+    sqlite3_bind_int64(stmt, 2, t.GetTimeStep());
+    sqlite3_bind_double(stmt, 3, hsr);
+
+    int rc = sqlite3_step(stmt);
+    CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId, t.GetTimeStep(), hsr));
+    sqlite3_finalize(stmt);
+}
+
+double
+OranDataRepositorySqlite::GetNrGnbHsr(uint64_t e2NodeId)
+{
+    NS_LOG_FUNCTION(this << e2NodeId);
+    double hsr = 1.0; // matches the "no handover attempts yet" convention used elsewhere
+
+    if (m_active && IsNodeRegistered(e2NodeId))
+    {
+        sqlite3_stmt* stmt = nullptr;
+        sqlite3_prepare_v2(m_db, m_queryStmtsStrings[GET_NR_GNB_HSR].c_str(), -1, &stmt, nullptr);
+
+        sqlite3_bind_int64(stmt, 1, e2NodeId);
+
+        int rc;
+        bool found = false;
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW)
+        {
+            hsr = sqlite3_column_double(stmt, 0);
+            found = true;
+        }
+        if (!found)
+            hsr = 1.0;
+
+        CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId));
+        sqlite3_finalize(stmt);
+    }
+
+    return hsr;
+}
+
+void
+OranDataRepositorySqlite::SaveNrGnbThroughputMbps(uint64_t e2NodeId, Time t, double throughputMbps)
+{
+    NS_LOG_FUNCTION(this << e2NodeId << t << throughputMbps);
+
+    if (!m_active || !IsNodeRegistered(e2NodeId))
+        return;
+
+    sqlite3_stmt* stmt = nullptr;
+    sqlite3_prepare_v2(m_db, m_queryStmtsStrings[INSERT_NR_GNB_THROUGHPUT].c_str(), -1, &stmt,
+                       nullptr);
+
+    sqlite3_bind_int64(stmt, 1, e2NodeId);
+    sqlite3_bind_int64(stmt, 2, t.GetTimeStep());
+    sqlite3_bind_double(stmt, 3, throughputMbps);
+
+    int rc = sqlite3_step(stmt);
+    CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId, t.GetTimeStep(), throughputMbps));
+    sqlite3_finalize(stmt);
+}
+
+double
+OranDataRepositorySqlite::GetNrGnbThroughputMbps(uint64_t e2NodeId)
+{
+    NS_LOG_FUNCTION(this << e2NodeId);
+    double throughputMbps = 0.0;
+
+    if (m_active && IsNodeRegistered(e2NodeId))
+    {
+        sqlite3_stmt* stmt = nullptr;
+        sqlite3_prepare_v2(m_db, m_queryStmtsStrings[GET_NR_GNB_THROUGHPUT].c_str(), -1, &stmt,
+                           nullptr);
+
+        sqlite3_bind_int64(stmt, 1, e2NodeId);
+
+        int rc;
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW)
+        {
+            throughputMbps = sqlite3_column_double(stmt, 0);
+        }
+
+        CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId));
+        sqlite3_finalize(stmt);
+    }
+
+    return throughputMbps;
+}
+
+void
+OranDataRepositorySqlite::SaveNrGnbEnergyEfficiency(uint64_t e2NodeId, Time t, double eeBitsPerJ)
+{
+    NS_LOG_FUNCTION(this << e2NodeId << t << eeBitsPerJ);
+
+    if (!m_active || !IsNodeRegistered(e2NodeId))
+        return;
+
+    sqlite3_stmt* stmt = nullptr;
+    sqlite3_prepare_v2(m_db, m_queryStmtsStrings[INSERT_NR_GNB_ENERGY_EFFICIENCY].c_str(), -1,
+                       &stmt, nullptr);
+
+    sqlite3_bind_int64(stmt, 1, e2NodeId);
+    sqlite3_bind_int64(stmt, 2, t.GetTimeStep());
+    sqlite3_bind_double(stmt, 3, eeBitsPerJ);
+
+    int rc = sqlite3_step(stmt);
+    CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId, t.GetTimeStep(), eeBitsPerJ));
+    sqlite3_finalize(stmt);
+}
+
+double
+OranDataRepositorySqlite::GetNrGnbEnergyEfficiency(uint64_t e2NodeId)
+{
+    NS_LOG_FUNCTION(this << e2NodeId);
+    double eeBitsPerJ = 0.0;
+
+    if (m_active && IsNodeRegistered(e2NodeId))
+    {
+        sqlite3_stmt* stmt = nullptr;
+        sqlite3_prepare_v2(m_db, m_queryStmtsStrings[GET_NR_GNB_ENERGY_EFFICIENCY].c_str(), -1,
+                           &stmt, nullptr);
+
+        sqlite3_bind_int64(stmt, 1, e2NodeId);
+
+        int rc;
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW)
+        {
+            eeBitsPerJ = sqlite3_column_double(stmt, 0);
+        }
+
+        CheckQueryReturnCode(stmt, rc, FormatBoundArgsList(e2NodeId));
+        sqlite3_finalize(stmt);
+    }
+
+    return eeBitsPerJ;
+}
+
+void
 OranDataRepositorySqlite::SaveLteUeRsrpRsrq(uint64_t e2NodeId,
                                             Time t,
                                             uint16_t rnti,
@@ -1550,6 +1788,11 @@ OranDataRepositorySqlite::InitDb()
     RunCreateStatement(m_createStmtsStrings[TABLE_NR_UE_RSRP_RSRQ]);
     RunCreateStatement(m_createStmtsStrings[TABLE_NR_ENERGY_REMAINING]);
     RunCreateStatement(m_createStmtsStrings[TABLE_NR_UE_APP_DEMAND]);
+    RunCreateStatement(m_createStmtsStrings[TABLE_NR_GNB_SINR]);
+    RunCreateStatement(m_createStmtsStrings[TABLE_NR_GNB_CDR]);
+    RunCreateStatement(m_createStmtsStrings[TABLE_NR_GNB_HSR]);
+    RunCreateStatement(m_createStmtsStrings[TABLE_NR_GNB_THROUGHPUT]);
+    RunCreateStatement(m_createStmtsStrings[TABLE_NR_GNB_ENERGY_EFFICIENCY]);
     RunCreateStatement(m_createStmtsStrings[INDEX_NR_UE_CELL_NODEID]);
     RunCreateStatement(m_createStmtsStrings[INDEX_NR_UE_CELL_CELLID]);
 
@@ -1742,6 +1985,51 @@ OranDataRepositorySqlite::InitStatements()
         " nodeid          INTEGER                    NOT NULL,"
         " simulationtime  INTEGER                    NOT NULL,"
         " demandmbps      REAL                       NOT NULL,"
+        " FOREIGN KEY(nodeid) REFERENCES node(nodeid)"
+        ");";
+
+    m_createStmtsStrings[TABLE_NR_GNB_SINR] =
+        "CREATE TABLE IF NOT EXISTS nr_gnb_sinr ("
+        " entryid         INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,"
+        " nodeid          INTEGER                    NOT NULL,"
+        " simulationtime  INTEGER                    NOT NULL,"
+        " sinrdb          REAL                       NOT NULL,"
+        " FOREIGN KEY(nodeid) REFERENCES node(nodeid)"
+        ");";
+
+    m_createStmtsStrings[TABLE_NR_GNB_CDR] =
+        "CREATE TABLE IF NOT EXISTS nr_gnb_cdr ("
+        " entryid         INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,"
+        " nodeid          INTEGER                    NOT NULL,"
+        " simulationtime  INTEGER                    NOT NULL,"
+        " cdr             REAL                       NOT NULL,"
+        " FOREIGN KEY(nodeid) REFERENCES node(nodeid)"
+        ");";
+
+    m_createStmtsStrings[TABLE_NR_GNB_HSR] =
+        "CREATE TABLE IF NOT EXISTS nr_gnb_hsr ("
+        " entryid         INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,"
+        " nodeid          INTEGER                    NOT NULL,"
+        " simulationtime  INTEGER                    NOT NULL,"
+        " hsr             REAL                       NOT NULL,"
+        " FOREIGN KEY(nodeid) REFERENCES node(nodeid)"
+        ");";
+
+    m_createStmtsStrings[TABLE_NR_GNB_THROUGHPUT] =
+        "CREATE TABLE IF NOT EXISTS nr_gnb_throughput ("
+        " entryid         INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,"
+        " nodeid          INTEGER                    NOT NULL,"
+        " simulationtime  INTEGER                    NOT NULL,"
+        " throughputmbps  REAL                       NOT NULL,"
+        " FOREIGN KEY(nodeid) REFERENCES node(nodeid)"
+        ");";
+
+    m_createStmtsStrings[TABLE_NR_GNB_ENERGY_EFFICIENCY] =
+        "CREATE TABLE IF NOT EXISTS nr_gnb_energy_efficiency ("
+        " entryid         INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,"
+        " nodeid          INTEGER                    NOT NULL,"
+        " simulationtime  INTEGER                    NOT NULL,"
+        " eebitsperj      REAL                       NOT NULL,"
         " FOREIGN KEY(nodeid) REFERENCES node(nodeid)"
         ");";
 
@@ -1971,6 +2259,56 @@ OranDataRepositorySqlite::InitStatements()
     m_queryStmtsStrings[INSERT_NR_UE_APP_DEMAND] =
         "INSERT INTO nr_ue_app_demand "
         "(nodeid, simulationtime, demandmbps) VALUES (?, ?, ?);";
+
+    m_queryStmtsStrings[GET_NR_GNB_SINR] =
+        "SELECT sinrdb "
+        "FROM nr_gnb_sinr "
+        "WHERE nodeid = ? "
+        "ORDER BY simulationtime DESC LIMIT 1;";
+
+    m_queryStmtsStrings[INSERT_NR_GNB_SINR] =
+        "INSERT INTO nr_gnb_sinr "
+        "(nodeid, simulationtime, sinrdb) VALUES (?, ?, ?);";
+
+    m_queryStmtsStrings[GET_NR_GNB_CDR] =
+        "SELECT cdr "
+        "FROM nr_gnb_cdr "
+        "WHERE nodeid = ? "
+        "ORDER BY simulationtime DESC LIMIT 1;";
+
+    m_queryStmtsStrings[INSERT_NR_GNB_CDR] =
+        "INSERT INTO nr_gnb_cdr "
+        "(nodeid, simulationtime, cdr) VALUES (?, ?, ?);";
+
+    m_queryStmtsStrings[GET_NR_GNB_HSR] =
+        "SELECT hsr "
+        "FROM nr_gnb_hsr "
+        "WHERE nodeid = ? "
+        "ORDER BY simulationtime DESC LIMIT 1;";
+
+    m_queryStmtsStrings[INSERT_NR_GNB_HSR] =
+        "INSERT INTO nr_gnb_hsr "
+        "(nodeid, simulationtime, hsr) VALUES (?, ?, ?);";
+
+    m_queryStmtsStrings[GET_NR_GNB_THROUGHPUT] =
+        "SELECT throughputmbps "
+        "FROM nr_gnb_throughput "
+        "WHERE nodeid = ? "
+        "ORDER BY simulationtime DESC LIMIT 1;";
+
+    m_queryStmtsStrings[INSERT_NR_GNB_THROUGHPUT] =
+        "INSERT INTO nr_gnb_throughput "
+        "(nodeid, simulationtime, throughputmbps) VALUES (?, ?, ?);";
+
+    m_queryStmtsStrings[GET_NR_GNB_ENERGY_EFFICIENCY] =
+        "SELECT eebitsperj "
+        "FROM nr_gnb_energy_efficiency "
+        "WHERE nodeid = ? "
+        "ORDER BY simulationtime DESC LIMIT 1;";
+
+    m_queryStmtsStrings[INSERT_NR_GNB_ENERGY_EFFICIENCY] =
+        "INSERT INTO nr_gnb_energy_efficiency "
+        "(nodeid, simulationtime, eebitsperj) VALUES (?, ?, ?);";
 
     m_queryStmtsStrings[LOG_CMM_ACTION] =
         "INSERT INTO cmmaction "

@@ -141,6 +141,16 @@ class OranDataRepositorySqlite : public OranDataRepository
     double GetLteUeAppDemand(uint64_t e2NodeId) override;
     void SaveNrUeAppDemand(uint64_t e2NodeId, Time t, double demandMbps) override;
     double GetNrUeAppDemand(uint64_t e2NodeId) override;
+    void SaveNrGnbSinr(uint64_t e2NodeId, Time t, double sinrDb) override;
+    double GetNrGnbSinr(uint64_t e2NodeId) override;
+    void SaveNrGnbCdr(uint64_t e2NodeId, Time t, double cdr) override;
+    double GetNrGnbCdr(uint64_t e2NodeId) override;
+    void SaveNrGnbHsr(uint64_t e2NodeId, Time t, double hsr) override;
+    double GetNrGnbHsr(uint64_t e2NodeId) override;
+    void SaveNrGnbThroughputMbps(uint64_t e2NodeId, Time t, double throughputMbps) override;
+    double GetNrGnbThroughputMbps(uint64_t e2NodeId) override;
+    void SaveNrGnbEnergyEfficiency(uint64_t e2NodeId, Time t, double eeBitsPerJ) override;
+    double GetNrGnbEnergyEfficiency(uint64_t e2NodeId) override;
 
     void LogCommandE2Terminator(Ptr<OranCommand> cmd) override;
     void LogCommandLm(std::string lm, Ptr<OranCommand> cmd) override;
@@ -202,7 +212,17 @@ class OranDataRepositorySqlite : public OranDataRepository
         INSERT_NR_UE_RSRP_RSRQ,            //!< Add NR UE RSRP and RSRQ
         INSERT_NR_ENERGY_REMAINING,        //!< Add remaining energy for a gNB
         GET_NR_UE_APP_DEMAND,              //!< Get the last reported UE application demand
-        INSERT_NR_UE_APP_DEMAND            //!< Add a UE application demand report
+        INSERT_NR_UE_APP_DEMAND,           //!< Add a UE application demand report
+        GET_NR_GNB_SINR,                   //!< Get the last reported gNB cell SINR
+        INSERT_NR_GNB_SINR,                //!< Add a gNB cell SINR report
+        GET_NR_GNB_CDR,                    //!< Get the last reported gNB cell CDR
+        INSERT_NR_GNB_CDR,                 //!< Add a gNB cell CDR report
+        GET_NR_GNB_HSR,                    //!< Get the last reported gNB cell HSR
+        INSERT_NR_GNB_HSR,                 //!< Add a gNB cell HSR report
+        GET_NR_GNB_THROUGHPUT,             //!< Get the last reported gNB cell throughput
+        INSERT_NR_GNB_THROUGHPUT,          //!< Add a gNB cell throughput report
+        GET_NR_GNB_ENERGY_EFFICIENCY,      //!< Get the last reported gNB cell energy efficiency
+        INSERT_NR_GNB_ENERGY_EFFICIENCY    //!< Add a gNB cell energy efficiency report
     };
 
     /**
@@ -249,7 +269,12 @@ class OranDataRepositorySqlite : public OranDataRepository
         TABLE_NR_UE_CELL,         //!< Table with NR UE Cell Information
         TABLE_NR_UE_RSRP_RSRQ,    //!< Table with NR UE RSRP and RSRQ Information
         TABLE_NR_ENERGY_REMAINING,//!< Table with gNB remaining energy
-        TABLE_NR_UE_APP_DEMAND    //!< Table with NR UE application demand reports
+        TABLE_NR_UE_APP_DEMAND,   //!< Table with NR UE application demand reports
+        TABLE_NR_GNB_SINR,             //!< Table with NR gNB cell SINR reports
+        TABLE_NR_GNB_CDR,               //!< Table with NR gNB cell CDR reports
+        TABLE_NR_GNB_HSR,               //!< Table with NR gNB cell HSR reports
+        TABLE_NR_GNB_THROUGHPUT,        //!< Table with NR gNB cell throughput reports
+        TABLE_NR_GNB_ENERGY_EFFICIENCY  //!< Table with NR gNB cell energy efficiency reports
     };
 
     /**

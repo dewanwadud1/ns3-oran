@@ -439,6 +439,87 @@ class OranDataRepository : public Object
      */
     virtual double GetNrUeAppDemand(uint64_t e2NodeId) = 0;
 
+    /**
+     * Saves the observed average DL SINR for an NR gNB's cell (aggregated
+     * across serving UEs). Previously computed ad-hoc inside
+     * oran-nr-2-nr-dublin-four-xapp-example.cc's own instrumentation and
+     * never shared outside that file; added so OranCmmConflictTriageNr (or
+     * any other module) can use it as a KPI-response model input.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @param t The simulation time.
+     * @param sinrDb Average DL SINR in dB over the reporting interval.
+     */
+    virtual void SaveNrGnbSinr(uint64_t e2NodeId, Time t, double sinrDb) = 0;
+    /**
+     * Gets the last reported average DL SINR for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @return SINR in dB (0 if never reported).
+     */
+    virtual double GetNrGnbSinr(uint64_t e2NodeId) = 0;
+    /**
+     * Saves the observed call drop rate for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @param t The simulation time.
+     * @param cdr Call drop rate in [0,1] over the reporting interval.
+     */
+    virtual void SaveNrGnbCdr(uint64_t e2NodeId, Time t, double cdr) = 0;
+    /**
+     * Gets the last reported call drop rate for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @return CDR in [0,1] (0 if never reported).
+     */
+    virtual double GetNrGnbCdr(uint64_t e2NodeId) = 0;
+    /**
+     * Saves the observed handover success rate for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @param t The simulation time.
+     * @param hsr Handover success rate in [0,1] over the reporting interval.
+     */
+    virtual void SaveNrGnbHsr(uint64_t e2NodeId, Time t, double hsr) = 0;
+    /**
+     * Gets the last reported handover success rate for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @return HSR in [0,1] (1 if never reported, matching the "no handover
+     * attempts yet" convention used elsewhere in this scenario family).
+     */
+    virtual double GetNrGnbHsr(uint64_t e2NodeId) = 0;
+    /**
+     * Saves the observed cell throughput for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @param t The simulation time.
+     * @param throughputMbps Cell throughput in Mbps over the reporting interval.
+     */
+    virtual void SaveNrGnbThroughputMbps(uint64_t e2NodeId, Time t, double throughputMbps) = 0;
+    /**
+     * Gets the last reported cell throughput for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @return Cell throughput in Mbps (0 if never reported).
+     */
+    virtual double GetNrGnbThroughputMbps(uint64_t e2NodeId) = 0;
+    /**
+     * Saves the observed energy efficiency for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @param t The simulation time.
+     * @param eeBitsPerJ Energy efficiency in bits per Joule.
+     */
+    virtual void SaveNrGnbEnergyEfficiency(uint64_t e2NodeId, Time t, double eeBitsPerJ) = 0;
+    /**
+     * Gets the last reported energy efficiency for an NR gNB's cell.
+     *
+     * @param e2NodeId The E2 Node ID of the gNB.
+     * @return Energy efficiency in bits per Joule (0 if never reported).
+     */
+    virtual double GetNrGnbEnergyEfficiency(uint64_t e2NodeId) = 0;
+
     /* Logging API */
     /**
      * Log a Command when it is issued by the E2 Terminator.
