@@ -14,6 +14,7 @@
 #include "oran-nr-cell-control-state.h"
 
 #include "ns3/abort.h"
+#include "ns3/boolean.h"
 #include "ns3/double.h"
 #include "ns3/log.h"
 #include "ns3/nstime.h"
@@ -26,6 +27,7 @@
 #include <array>
 #include <cmath>
 #include <fstream>
+#include <iostream>
 #include <limits>
 #include <map>
 #include <set>
@@ -61,6 +63,36 @@ static const std::map<std::string, std::string> kK2X = {
     {"TL",        "MLB"}, {"RUR",        "MLB"},
 };
 
+// Direct pairs that can be resolved from commands already present in the
+// current CMM batch. Stage 1 still verifies the target cell and opposing
+// command directions at runtime. The registry alone never triggers a gate.
+struct CriticalPairEntry
+{
+    std::string sourceXapp;
+    std::string affectedXapp;
+    std::string controlParameter;
+    std::string conflictType;
+};
+
+static const std::vector<CriticalPairEntry> kCriticalPairRegistry = {
+    {"ES", "CCO", "TxPower", "Direct"},
+};
+
+static bool
+IsProactiveMethod(const std::string& method)
+{
+    return method == "proactive-gate" || method == "proactive-gate-learned" ||
+           method == "proactive-gate-rl" || method == "proactive-gate-learned-lstm";
+}
+
+static bool
+IsSupportedMethod(const std::string& method)
+{
+    return method == "noop" || method == "cancel" || method == "dampen" ||
+           method == "priority" || method == "qacm" || IsProactiveMethod(method);
+}
+
+
 static double
 Distance2d(const Vector& a, const Vector& b)
 {
@@ -78,7 +110,8 @@ OranCmmConflictTriageNr::GetTypeId()
             .AddConstructor<OranCmmConflictTriageNr>()
             .AddAttribute("Method",
                           "Mitigation mechanism: cancel | dampen | priority | qacm | "
-                          "proactive-gate | proactive-gate-learned | proactive-gate-rl",
+                          "proactive-gate | proactive-gate-learned | proactive-gate-rl | "
+                          "proactive-gate-learned-lstm",
                           StringValue("priority"),
                           MakeStringAccessor(&OranCmmConflictTriageNr::m_method),
                           MakeStringChecker())
@@ -123,11 +156,18 @@ OranCmmConflictTriageNr::GetTypeId()
                           MakeDoubleAccessor(&OranCmmConflictTriageNr::m_wScope),
                           MakeDoubleChecker<double>(0.0))
             .AddAttribute("ProactiveRiskThreshold",
-                          "Noisy-OR conflict likelihood above which proactive-gate suppresses "
+                          "Noisy-OR conflict-risk score above which proactive-gate suppresses "
                           "a harmful ES TxPower reduction.",
                           DoubleValue(0.65),
                           MakeDoubleAccessor(&OranCmmConflictTriageNr::m_proactiveRiskThreshold),
                           MakeDoubleChecker<double>(0.0, 1.0))
+            .AddAttribute("EnableCriticalPairFastPath",
+                          "Enable same-cycle, same-cell ES--CCO TxPower command arbitration. "
+                          "Disable only for an explicit score-only ablation.",
+                          BooleanValue(true),
+                          MakeBooleanAccessor(
+                              &OranCmmConflictTriageNr::m_enableCriticalPairFastPath),
+                          MakeBooleanChecker())
             .AddAttribute("ProactiveRsrpGuardDb",
                           "RSRP guard band above the QoS floor used to turn predicted RSRP "
                           "margin into runtime-risk evidence.",
@@ -142,7 +182,7 @@ OranCmmConflictTriageNr::GetTypeId()
                           MakeDoubleChecker<double>(0.001))
             .AddAttribute("PredictionHorizonCycles",
                           "Number of LM cycles used for proactive trajectory/load/KPI lookahead.",
-                          UintegerValue(5),
+                          UintegerValue(1),
                           MakeUintegerAccessor(&OranCmmConflictTriageNr::m_predictionHorizonCycles),
                           MakeUintegerChecker<uint32_t>(1))
             .AddAttribute("LmIntervalSec",
@@ -167,20 +207,25 @@ OranCmmConflictTriageNr::GetTypeId()
                           "Path to CDC CSV output file (empty = disabled). "
                           "Columns: time_s,enb_e2id,icp,type,conflicting,affected,winner.",
                           StringValue(""),
-                          MakeStringAccessor(&OranCmmConflictTriageNr::m_conflictLogFile),
+                          MakeStringAccessor(&OranCmmConflictTriageNr::SetConflictLogFile),
+                          MakeStringChecker())
+            .AddAttribute("GateDecisionLogFile",
+                          "Path to the independent proactive gate-decision CSV "
+                          "(empty = disabled).",
+                          StringValue(""),
+                          MakeStringAccessor(&OranCmmConflictTriageNr::SetGateDecisionLogFile),
                           MakeStringChecker())
             .AddAttribute("KpiResponseRsrpOnnxPath",
-                          "ONNX model path for the learned KPI-response RSRP predictor used by "
+                          "Physics-guided ONNX base-RSRP predictor used by "
                           "Method=\"proactive-gate-learned\" and Method=\"proactive-gate-rl\" "
-                          "(empty = disabled, falls back to the deterministic pRsrp term). See "
+                          "(required by those methods). See "
                           "workspace/ml/kpi_predictor/train_kpi_response.py.",
                           StringValue(""),
                           MakeStringAccessor(&OranCmmConflictTriageNr::SetKpiResponseRsrpOnnxPath),
                           MakeStringChecker())
             .AddAttribute("KpiResponseRsrpLstmOnnxPath",
-                          "ONNX model path for the LSTM counterpart of the KPI-response RSRP "
-                          "predictor, used by Method=\"proactive-gate-learned-lstm\" (empty = "
-                          "disabled, falls back to the deterministic pRsrp term). Mutually "
+                          "ONNX path for the history-conditioned base-RSRP predictor used by "
+                          "Method=\"proactive-gate-learned-lstm\" (required by that method). Mutually "
                           "exclusive with KpiResponseRsrpOnnxPath -- the two are separate gate "
                           "instantiations. See "
                           "workspace/ml/kpi_predictor/train_kpi_response_lstm.py.",
@@ -216,6 +261,139 @@ OranCmmConflictTriageNr::OranCmmConflictTriageNr()
 OranCmmConflictTriageNr::~OranCmmConflictTriageNr()
 {
     NS_LOG_FUNCTION(this);
+}
+
+void
+OranCmmConflictTriageNr::Activate()
+{
+    ValidateConfiguration();
+    OranCmm::Activate();
+}
+
+void
+OranCmmConflictTriageNr::ValidateConfiguration() const
+{
+    NS_ABORT_MSG_IF(!IsSupportedMethod(m_method),
+                    "Unsupported OranCmmConflictTriageNr Method=\"" << m_method << "\"");
+    NS_ABORT_MSG_IF(m_kpiResponseRsrpEnabled && m_kpiResponseLstmEnabled,
+                    "MLP and LSTM KPI-response models are mutually exclusive");
+    NS_ABORT_MSG_IF((m_method == "proactive-gate-learned" ||
+                     m_method == "proactive-gate-rl") &&
+                        !m_kpiResponseRsrpEnabled,
+                    "Method=\"" << m_method << "\" requires KpiResponseRsrpOnnxPath");
+    NS_ABORT_MSG_IF(m_method == "proactive-gate-learned-lstm" &&
+                        !m_kpiResponseLstmEnabled,
+                    "Method=\"proactive-gate-learned-lstm\" requires "
+                    "KpiResponseRsrpLstmOnnxPath");
+    NS_ABORT_MSG_IF(m_kpiResponseRsrpEnabled &&
+                        m_method != "proactive-gate-learned" &&
+                        m_method != "proactive-gate-rl",
+                    "KpiResponseRsrpOnnxPath was set but Method=\"" << m_method
+                                                                    << "\" does not use it");
+    NS_ABORT_MSG_IF(m_kpiResponseLstmEnabled &&
+                        m_method != "proactive-gate-learned-lstm",
+                    "KpiResponseRsrpLstmOnnxPath was set but Method=\"" << m_method
+                                                                        << "\" does not use it");
+    NS_ABORT_MSG_IF(!m_gateDecisionLogFile.empty() && !IsProactiveMethod(m_method),
+                    "GateDecisionLogFile is valid only for a proactive method");
+}
+
+void
+OranCmmConflictTriageNr::SetConflictLogFile(const std::string& path)
+{
+    if (m_logStream.is_open())
+        m_logStream.close();
+    m_conflictLogFile = path;
+    if (path.empty())
+        return;
+
+    m_logStream.open(path, std::ios::out | std::ios::trunc);
+    NS_ABORT_MSG_IF(!m_logStream.is_open(), "Cannot open conflict CSV: " << path);
+    m_logStream << "time_s,enb_e2id,icp,type,conflicting,affected,winner\n";
+    NS_ABORT_MSG_IF(!m_logStream.good(), "Cannot write conflict CSV header: " << path);
+}
+
+void
+OranCmmConflictTriageNr::SetGateDecisionLogFile(const std::string& path)
+{
+    if (m_gateDecisionLogStream.is_open())
+        m_gateDecisionLogStream.close();
+    m_gateDecisionLogFile = path;
+    if (path.empty())
+        return;
+
+    m_gateDecisionLogStream.open(path, std::ios::out | std::ios::trunc);
+    NS_ABORT_MSG_IF(!m_gateDecisionLogStream.is_open(), "Cannot open gate-decision CSV: " << path);
+    m_gateDecisionLogStream
+        << "event_id,time_s,enb_e2id,path,decision,actual_same_cell_pair,"
+           "source_xapp,affected_xapp,es_delta_db,cco_delta_db,risk_score,threshold,"
+           "p_icp,p_kpi,p_severity,p_scope,p_rsrp,p_load,p_runtime,"
+           "current_worst_rsrp_dbm,predicted_worst_rsrp_dbm,current_n_ues,future_n_ues,"
+           "predictor\n";
+    NS_ABORT_MSG_IF(!m_gateDecisionLogStream.good(),
+                    "Cannot write gate-decision CSV header: " << path);
+}
+
+void
+OranCmmConflictTriageNr::LogGateDecision(uint64_t e2NodeId,
+                                         const std::string& path,
+                                         const std::string& decision,
+                                         bool actualSameCellPair,
+                                         const std::string& sourceXapp,
+                                         const std::string& affectedXapp,
+                                         double esDeltaDb,
+                                         bool hasCcoDelta,
+                                         double ccoDeltaDb,
+                                         bool hasRiskEvidence,
+                                         double riskScore,
+                                         const ProactiveRiskEvidence& evidence)
+{
+    if (!m_gateDecisionLogStream.is_open())
+        return;
+
+    auto writeOptional = [this](bool present, double value) {
+        if (present)
+        {
+            NS_ABORT_MSG_IF(!std::isfinite(value),
+                            "Non-finite value passed to gate-decision logger");
+            m_gateDecisionLogStream << value;
+        }
+    };
+
+    m_gateDecisionLogStream << m_nextGateEventId++ << ","
+                            << Simulator::Now().GetSeconds() << "," << e2NodeId << "," << path
+                            << "," << decision << "," << (actualSameCellPair ? 1 : 0) << ","
+                            << sourceXapp << "," << affectedXapp << "," << esDeltaDb << ",";
+    writeOptional(hasCcoDelta, ccoDeltaDb);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, riskScore);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, m_proactiveRiskThreshold);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pIcp);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pKpi);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pSeverity);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pScope);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pRsrp);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pLoad);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.pRuntime);
+    m_gateDecisionLogStream << ",";
+    writeOptional(true, evidence.currentWorstRsrpDbm);
+    m_gateDecisionLogStream << ",";
+    writeOptional(hasRiskEvidence, evidence.predictedWorstRsrpDbm);
+    m_gateDecisionLogStream << "," << evidence.currentUes << ",";
+    if (hasRiskEvidence && evidence.futureValid)
+        m_gateDecisionLogStream << evidence.futureUes;
+    m_gateDecisionLogStream << "," << evidence.predictor << "\n";
+    m_gateDecisionLogStream.flush();
+    NS_ABORT_MSG_IF(!m_gateDecisionLogStream.good(),
+                    "Failed writing gate-decision CSV: " << m_gateDecisionLogFile);
 }
 
 std::map<std::string, uint32_t>
@@ -264,7 +442,7 @@ OranCmmConflictTriageNr::LmToXappRole(const std::string& lmName) const
     if (lmName.find("EnergySaving")         != std::string::npos) return "ES";
     if (lmName.find("CoverageCapacity")      != std::string::npos) return "CCO";
     if (lmName.find("OnnxCco")               != std::string::npos) return "CCO";
-    if (lmName.find("KpiPrediction")         != std::string::npos) return "CCO";  // proactive ≡ CCO role
+    if (lmName.find("KpiPrediction")         != std::string::npos) return "CCO";  // legacy advisor
     if (lmName.find("RsrpHandover")          != std::string::npos) return "MRO";
     if (lmName.find("OnnxMro")               != std::string::npos) return "MRO";
     if (lmName.find("MobilityLoadBalancing") != std::string::npos) return "MLB";
@@ -309,25 +487,18 @@ OranCmmConflictTriageNr::EmitConflictEvent(uint64_t          enbE2Id,
     NS_LOG_INFO(oss.str());
     LogLogicToStorage(oss.str());
 
-    if (!m_conflictLogFile.empty())
+    if (m_logStream.is_open())
     {
-        if (!m_logStream.is_open())
-        {
-            m_logStream.open(m_conflictLogFile, std::ios::out | std::ios::trunc);
-            if (m_logStream.is_open())
-                m_logStream << "time_s,enb_e2id,icp,type,conflicting,affected,winner\n";
-        }
-        if (m_logStream.is_open())
-        {
-            std::ostringstream conflRow, affRow;
-            for (size_t i = 0; i < conflicting.size(); i++)
-                conflRow << (i ? "|" : "") << conflicting[i];
-            for (size_t i = 0; i < affected.size(); i++)
-                affRow  << (i ? "|" : "") << affected[i];
-            m_logStream << now << "," << enbE2Id << "," << icp << "," << type << ","
-                        << conflRow.str() << "," << affRow.str() << "," << winnerRole << "\n";
-            m_logStream.flush();
-        }
+        std::ostringstream conflRow, affRow;
+        for (size_t i = 0; i < conflicting.size(); i++)
+            conflRow << (i ? "|" : "") << conflicting[i];
+        for (size_t i = 0; i < affected.size(); i++)
+            affRow << (i ? "|" : "") << affected[i];
+        m_logStream << now << "," << enbE2Id << "," << icp << "," << type << ","
+                    << conflRow.str() << "," << affRow.str() << "," << winnerRole << "\n";
+        m_logStream.flush();
+        NS_ABORT_MSG_IF(!m_logStream.good(),
+                        "Failed writing conflict CSV: " << m_conflictLogFile);
     }
 }
 
@@ -343,7 +514,7 @@ OranCmmConflictTriageNr::LmPriority(const std::string& lmName) const
     if (lmName.find("OnnxCco") != std::string::npos)
         return 1; // CCO (ONNX)
     if (lmName.find("KpiPrediction") != std::string::npos)
-        return 1; // Proactive predictor — same priority as CCO
+        return 1; // Legacy advisor, rejected by corrected proactive methods
     if (lmName.find("MobilityLoadBalancing") != std::string::npos)
         return 2; // MLB
     if (lmName.find("OnnxMlb") != std::string::npos)
@@ -690,6 +861,7 @@ OranCmmConflictTriageNr::ComputeKpiEvidence(const std::string& icp,
 void
 OranCmmConflictTriageNr::SetKpiResponseRsrpOnnxPath(const std::string& path)
 {
+    m_kpiResponseRsrpOnnxPath = path;
     if (path.empty())
         return;
     std::ifstream f(path.c_str());
@@ -697,64 +869,105 @@ OranCmmConflictTriageNr::SetKpiResponseRsrpOnnxPath(const std::string& path)
                     "KpiResponseRsrpOnnxPath \"" << path << "\" not found. Export it with "
                         << "workspace/ml/kpi_predictor/export_onnx.py.");
     m_kpiResponseRsrpSession = Ort::Session(m_env, path.c_str(), Ort::SessionOptions{});
+    ValidateMlpSchema();
     m_kpiResponseRsrpEnabled = true;
+}
+
+void
+OranCmmConflictTriageNr::ValidateMlpSchema() const
+{
+    NS_ABORT_MSG_IF(m_kpiResponseRsrpSession.GetInputCount() != 1,
+                    "MLP ONNX must have exactly one input named state");
+    NS_ABORT_MSG_IF(m_kpiResponseRsrpSession.GetOutputCount() != 1,
+                    "MLP ONNX must have exactly one output named base_rsrp");
+
+    const auto inputName =
+        m_kpiResponseRsrpSession.GetInputNameAllocated(0UL, m_allocator);
+    const auto outputName =
+        m_kpiResponseRsrpSession.GetOutputNameAllocated(0UL, m_allocator);
+    NS_ABORT_MSG_IF(std::string(inputName.get()) != "state",
+                    "MLP ONNX input must be named state, found " << inputName.get());
+    NS_ABORT_MSG_IF(std::string(outputName.get()) != "base_rsrp",
+                    "MLP ONNX output must be named base_rsrp, found " << outputName.get());
+
+    // TensorTypeAndShapeInfo is a non-owning view of TypeInfo in ORT 1.27.
+    // Keep both owning TypeInfo objects alive until every type/shape check is
+    // complete. Constructing the view from a temporary leaves it dangling.
+    const auto inputTypeInfo = m_kpiResponseRsrpSession.GetInputTypeInfo(0);
+    const auto outputTypeInfo = m_kpiResponseRsrpSession.GetOutputTypeInfo(0);
+    const auto inputInfo = inputTypeInfo.GetTensorTypeAndShapeInfo();
+    const auto outputInfo = outputTypeInfo.GetTensorTypeAndShapeInfo();
+    const auto inputShape = inputInfo.GetShape();
+    const auto outputShape = outputInfo.GetShape();
+    NS_ABORT_MSG_IF(inputInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
+                    "MLP ONNX state input must be float32");
+    NS_ABORT_MSG_IF(outputInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
+                    "MLP ONNX base_rsrp output must be float32");
+    NS_ABORT_MSG_IF(inputShape.size() != 2 || inputShape[0] != 1 ||
+                        inputShape[1] != 8,
+                    "MLP ONNX state shape must be [1,8]");
+    NS_ABORT_MSG_IF(outputShape.size() != 2 || outputShape[0] != 1 ||
+                        outputShape[1] != 1,
+                    "MLP ONNX base_rsrp shape must be [1,1]");
+
 }
 
 double
 OranCmmConflictTriageNr::RunKpiResponseRsrpModel(uint64_t e2NodeId, double proposedTxpDeltaDb) const
 {
-    // Feature order MUST match train_kpi_response.py's FEATURE_NAMES exactly:
-    // STATE_COLS (cio_db, ttt_ms, hys_db, ret_deg, n_ues, min_rsrp_dbm,
-    // demand_mbps, capacity_mbps) then delta_{txp_dbm,cio_db,ttt_ms,ret_deg}.
-    // This call path only proposes a TxPower change, so the other three
-    // deltas are 0.
-    //
-    // delta_txp_dbm is clamped to +-1 dB: every training example had
-    // |delta_txp_dbm| <= 1 (xApp StepSize is always 1dB), and this model is
-    // an MLPRegressor, which -- unlike the RandomForest models elsewhere in
-    // this file -- does not plateau outside its training range but keeps
-    // extrapolating its learned gradient, producing physically nonsensical
-    // output for large deltas (e.g. -451dBm at delta=-20 in testing). The
-    // real callers here only ever pass a single xApp step (+-1dB), so this
-    // clamp is not expected to bind in practice; it exists so a future
-    // caller proposing a larger delta fails safe instead of getting a
-    // meaningless prediction. See train_kpi_response.py's docstring.
+    NS_ABORT_MSG_IF(!std::isfinite(proposedTxpDeltaDb),
+                    "MLP gate received a non-finite TxPower candidate");
+    NS_ABORT_MSG_IF(std::abs(proposedTxpDeltaDb) > 1.0 + 1e-9 ||
+                        std::abs(proposedTxpDeltaDb - std::round(proposedTxpDeltaDb)) >
+                            1e-9,
+                    "MLP gate candidate " << proposedTxpDeltaDb
+                                           << " dB is outside the validated {-1,0,+1} dB domain");
+
+    // Exact physics-guided serving contract:
+    // state = [cio_db, ttt_ms, hys_db, ret_deg, n_ues, min_rsrp_dbm,
+    //          traffic_proxy_mbps, capacity_mbps].
+    // The ONNX graph predicts the no-action next RSRP. The proposed TxPower
+    // change is applied exactly once, below, in the dB domain.
     const OranNrCellControlParams cp = GetNrCellControlParameters(e2NodeId);
-    const double clampedTxpDeltaDb = std::max(-1.0, std::min(1.0, proposedTxpDeltaDb));
+    const uint32_t currentUes = GetNrUeCountForEnb(e2NodeId);
+    const double currentRsrp =
+        currentUes == 0 ? kEmptyCellRsrpDbm : GetWorstServingRsrpForEnb(e2NodeId);
     std::vector<float> input{
         static_cast<float>(cp.cioDb),
         static_cast<float>(cp.tttSec * 1000.0),
         static_cast<float>(cp.hysDb),
         static_cast<float>(cp.retDeg),
-        static_cast<float>(GetNrUeCountForEnb(e2NodeId)),
-        static_cast<float>(GetWorstServingRsrpForEnb(e2NodeId)),
+        static_cast<float>(currentUes),
+        static_cast<float>(currentRsrp),
         static_cast<float>(GetNrDemandMbpsForGnb(e2NodeId)),
         static_cast<float>(m_proactiveCellCapacityMbps),
-        static_cast<float>(clampedTxpDeltaDb),
-        0.0f,
-        0.0f,
-        0.0f,
     };
 
     std::array<int64_t, 2> shape{1, static_cast<int64_t>(input.size())};
     Ort::Value tensor = Ort::Value::CreateTensor<float>(
         m_memoryInfo, input.data(), input.size(), shape.data(), shape.size());
-    const auto inputName = m_kpiResponseRsrpSession.GetInputNameAllocated(0UL, m_allocator);
-    std::array<const char*, 1> inputNames{inputName.get()};
-    const auto outputName = m_kpiResponseRsrpSession.GetOutputNameAllocated(0UL, m_allocator);
-    std::array<const char*, 1> outputNames{outputName.get()};
+    std::array<const char*, 1> inputNames{"state"};
+    std::array<const char*, 1> outputNames{"base_rsrp"};
     auto output = m_kpiResponseRsrpSession.Run(Ort::RunOptions{},
                                                inputNames.data(),
                                                &tensor,
                                                1,
                                                outputNames.data(),
                                                1);
-    return static_cast<double>(*output[0].GetTensorData<float>());
+    NS_ABORT_MSG_IF(output.size() != 1 || !output[0].IsTensor() ||
+                        output[0].GetTensorTypeAndShapeInfo().GetElementCount() != 1,
+                    "MLP ONNX returned an invalid base_rsrp tensor");
+    const double baseRsrp = static_cast<double>(*output[0].GetTensorData<float>());
+    const double predictedRsrp = baseRsrp + proposedTxpDeltaDb;
+    NS_ABORT_MSG_IF(!std::isfinite(baseRsrp) || !std::isfinite(predictedRsrp),
+                    "MLP ONNX returned a non-finite base/predicted RSRP");
+    return predictedRsrp;
 }
 
 void
 OranCmmConflictTriageNr::SetKpiResponseRsrpLstmOnnxPath(const std::string& path)
 {
+    m_kpiResponseLstmOnnxPath = path;
     if (path.empty())
         return;
     std::ifstream f(path.c_str());
@@ -762,7 +975,47 @@ OranCmmConflictTriageNr::SetKpiResponseRsrpLstmOnnxPath(const std::string& path)
                     "KpiResponseRsrpLstmOnnxPath \"" << path << "\" not found. Export it with "
                         << "workspace/ml/kpi_predictor/export_lstm_onnx.py.");
     m_kpiResponseLstmSession = Ort::Session(m_env, path.c_str(), Ort::SessionOptions{});
+    ValidateLstmSchema();
     m_kpiResponseLstmEnabled = true;
+}
+
+void
+OranCmmConflictTriageNr::ValidateLstmSchema() const
+{
+    NS_ABORT_MSG_IF(m_kpiResponseLstmSession.GetInputCount() != 1,
+                    "LSTM ONNX must have exactly one input named seq");
+    NS_ABORT_MSG_IF(m_kpiResponseLstmSession.GetOutputCount() != 1,
+                    "LSTM ONNX must have exactly one output named base_rsrp");
+
+    const auto inputName =
+        m_kpiResponseLstmSession.GetInputNameAllocated(0UL, m_allocator);
+    const auto outputName =
+        m_kpiResponseLstmSession.GetOutputNameAllocated(0UL, m_allocator);
+    NS_ABORT_MSG_IF(std::string(inputName.get()) != "seq",
+                    "LSTM ONNX input must be named seq, found " << inputName.get());
+    NS_ABORT_MSG_IF(std::string(outputName.get()) != "base_rsrp",
+                    "LSTM ONNX output must be named base_rsrp, found " << outputName.get());
+
+    // Retain the owning TypeInfo objects while using their non-owning tensor
+    // type/shape views. See ValidateMlpSchema().
+    const auto inputTypeInfo = m_kpiResponseLstmSession.GetInputTypeInfo(0);
+    const auto outputTypeInfo = m_kpiResponseLstmSession.GetOutputTypeInfo(0);
+    const auto inputInfo = inputTypeInfo.GetTensorTypeAndShapeInfo();
+    const auto outputInfo = outputTypeInfo.GetTensorTypeAndShapeInfo();
+    const auto inputShape = inputInfo.GetShape();
+    const auto outputShape = outputInfo.GetShape();
+    NS_ABORT_MSG_IF(inputInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
+                    "LSTM ONNX seq input must be float32");
+    NS_ABORT_MSG_IF(outputInfo.GetElementType() != ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
+                    "LSTM ONNX base_rsrp output must be float32");
+    NS_ABORT_MSG_IF(inputShape.size() != 3 || inputShape[0] != 1 ||
+                        inputShape[1] != static_cast<int64_t>(kRsrpHistoryWindow) ||
+                        inputShape[2] != static_cast<int64_t>(kRsrpHistorySeqLen),
+                    "LSTM ONNX seq shape must be [1,4,8]");
+    NS_ABORT_MSG_IF(outputShape.size() != 2 || outputShape[0] != 1 ||
+                        outputShape[1] != 1,
+                    "LSTM ONNX base_rsrp shape must be [1,1]");
+
 }
 
 void
@@ -782,13 +1035,16 @@ OranCmmConflictTriageNr::UpdateRsrpHistoryBuffer()
         // Same 8 features and same accessors as RunKpiResponseRsrpModel's
         // STATE_COLS -- deliberately no new OranDataRepository access.
         const OranNrCellControlParams cp = GetNrCellControlParameters(e2NodeId);
+        const uint32_t currentUes = GetNrUeCountForEnb(e2NodeId);
+        const double currentRsrp =
+            currentUes == 0 ? kEmptyCellRsrpDbm : GetWorstServingRsrpForEnb(e2NodeId);
         std::array<float, kRsrpHistorySeqLen> snapshot{
             static_cast<float>(cp.cioDb),
             static_cast<float>(cp.tttSec * 1000.0),
             static_cast<float>(cp.hysDb),
             static_cast<float>(cp.retDeg),
-            static_cast<float>(GetNrUeCountForEnb(e2NodeId)),
-            static_cast<float>(GetWorstServingRsrpForEnb(e2NodeId)),
+            static_cast<float>(currentUes),
+            static_cast<float>(currentRsrp),
             static_cast<float>(GetNrDemandMbpsForGnb(e2NodeId)),
             static_cast<float>(m_proactiveCellCapacityMbps),
         };
@@ -800,60 +1056,62 @@ OranCmmConflictTriageNr::UpdateRsrpHistoryBuffer()
     }
 }
 
+bool
+OranCmmConflictTriageNr::HasFullRsrpHistory(uint64_t e2NodeId) const
+{
+    auto it = m_rsrpHistoryBuffer.find(e2NodeId);
+    return it != m_rsrpHistoryBuffer.end() &&
+           it->second.size() == kRsrpHistoryWindow;
+}
+
 double
 OranCmmConflictTriageNr::RunKpiResponseLstmRsrpModel(uint64_t e2NodeId,
                                                      double proposedTxpDeltaDb) const
 {
-    // Same +-1dB clamp rationale as RunKpiResponseRsrpModel -- see that
-    // method's comment.
-    const double clampedTxpDeltaDb = std::max(-1.0, std::min(1.0, proposedTxpDeltaDb));
+    NS_ABORT_MSG_IF(!std::isfinite(proposedTxpDeltaDb),
+                    "LSTM gate received a non-finite TxPower candidate");
+    NS_ABORT_MSG_IF(std::abs(proposedTxpDeltaDb) > 1.0 + 1e-9 ||
+                        std::abs(proposedTxpDeltaDb - std::round(proposedTxpDeltaDb)) >
+                            1e-9,
+                    "LSTM gate candidate " << proposedTxpDeltaDb
+                                            << " dB is outside the validated {-1,0,+1} dB domain");
 
     auto it = m_rsrpHistoryBuffer.find(e2NodeId);
-    NS_ABORT_MSG_IF(it == m_rsrpHistoryBuffer.end() || it->second.empty(),
+    NS_ABORT_MSG_IF(it == m_rsrpHistoryBuffer.end() ||
+                        it->second.size() != kRsrpHistoryWindow,
                     "RunKpiResponseLstmRsrpModel called for e2NodeId=" << e2NodeId
-                        << " before UpdateRsrpHistoryBuffer ever populated it this run -- "
-                        << "UpdateRsrpHistoryBuffer must run at least once (top of Filter()) "
-                        << "before the gate can query this cell.");
+                        << " without four real history snapshots");
     const auto& buf = it->second;
 
-    // Pad by repeating the earliest available sample if the window isn't
-    // full yet (only happens in the first few cycles of a run).
     std::vector<float> seqData;
     seqData.reserve(kRsrpHistoryWindow * kRsrpHistorySeqLen);
-    const std::size_t padCount = kRsrpHistoryWindow - buf.size();
-    for (std::size_t i = 0; i < padCount; ++i)
-        seqData.insert(seqData.end(), buf.front().begin(), buf.front().end());
     for (const auto& sample : buf)
         seqData.insert(seqData.end(), sample.begin(), sample.end());
 
-    std::array<float, 4> staticData{
-        static_cast<float>(clampedTxpDeltaDb),
-        0.0f,
-        0.0f,
-        0.0f,
-    };
-
     std::array<int64_t, 3> seqShape{1, static_cast<int64_t>(kRsrpHistoryWindow),
                                     static_cast<int64_t>(kRsrpHistorySeqLen)};
-    std::array<int64_t, 2> staticShape{1, static_cast<int64_t>(staticData.size())};
-    std::array<Ort::Value, 2> inputTensors{
-        Ort::Value::CreateTensor<float>(m_memoryInfo, seqData.data(), seqData.size(),
-                                        seqShape.data(), seqShape.size()),
-        Ort::Value::CreateTensor<float>(m_memoryInfo, staticData.data(), staticData.size(),
-                                        staticShape.data(), staticShape.size()),
-    };
-    // Fixed names, matching export_lstm_onnx.py's input_names=["seq","static"],
-    // output_names=["rsrp"] -- no need for GetInputNameAllocated lookups since
-    // this graph (unlike the MLP's) was authored by us with known names.
-    std::array<const char*, 2> inputNames{"seq", "static"};
-    std::array<const char*, 1> outputNames{"rsrp"};
+    Ort::Value inputTensor =
+        Ort::Value::CreateTensor<float>(m_memoryInfo,
+                                        seqData.data(),
+                                        seqData.size(),
+                                        seqShape.data(),
+                                        seqShape.size());
+    std::array<const char*, 1> inputNames{"seq"};
+    std::array<const char*, 1> outputNames{"base_rsrp"};
     auto output = m_kpiResponseLstmSession.Run(Ort::RunOptions{},
                                                inputNames.data(),
-                                               inputTensors.data(),
-                                               2,
+                                               &inputTensor,
+                                               1,
                                                outputNames.data(),
                                                1);
-    return static_cast<double>(*output[0].GetTensorData<float>());
+    NS_ABORT_MSG_IF(output.size() != 1 || !output[0].IsTensor() ||
+                        output[0].GetTensorTypeAndShapeInfo().GetElementCount() != 1,
+                    "LSTM ONNX returned an invalid base_rsrp tensor");
+    const double baseRsrp = static_cast<double>(*output[0].GetTensorData<float>());
+    const double predictedRsrp = baseRsrp + proposedTxpDeltaDb;
+    NS_ABORT_MSG_IF(!std::isfinite(baseRsrp) || !std::isfinite(predictedRsrp),
+                    "LSTM ONNX returned a non-finite base/predicted RSRP");
+    return predictedRsrp;
 }
 
 bool
@@ -862,26 +1120,22 @@ OranCmmConflictTriageNr::ComputeRlPolicyDecision(uint64_t e2NodeId,
                                                  double* rewardAllowOut,
                                                  double* rewardSuppressOut) const
 {
-    double predictedRsrpAllow;
-    double predictedRsrpSuppress;
-    if (m_kpiResponseRsrpEnabled)
-    {
-        predictedRsrpAllow = RunKpiResponseRsrpModel(e2NodeId, proposedDeltaDb);
-        predictedRsrpSuppress = RunKpiResponseRsrpModel(e2NodeId, 0.0);
-    }
-    else
-    {
-        // Same deterministic kinematic fallback as Method="proactive-gate"
-        // when no learned model is loaded.
-        FutureCellPrediction future = PredictFutureCellState(e2NodeId, proposedDeltaDb);
-        predictedRsrpAllow = (future.valid && future.servedUes > 0)
-                                 ? future.worstPredictedRsrpDbm
-                                 : GetWorstServingRsrpForEnb(e2NodeId) + proposedDeltaDb;
-        FutureCellPrediction futureNoop = PredictFutureCellState(e2NodeId, 0.0);
-        predictedRsrpSuppress = (futureNoop.valid && futureNoop.servedUes > 0)
-                                    ? futureNoop.worstPredictedRsrpDbm
-                                    : GetWorstServingRsrpForEnb(e2NodeId);
-    }
+    NS_ABORT_MSG_IF(!m_kpiResponseRsrpEnabled,
+                    "RL gate reached inference without its required MLP model");
+    const FutureCellPrediction futureAllow =
+        PredictFutureCellState(e2NodeId, proposedDeltaDb);
+    const FutureCellPrediction futureSuppress =
+        PredictFutureCellState(e2NodeId, 0.0);
+    const double safeEmptyRsrp =
+        kRsrpQosThresholdDbm + m_proactiveRsrpGuardDb;
+    const double predictedRsrpAllow =
+        futureAllow.valid && futureAllow.servedUes == 0
+            ? safeEmptyRsrp
+            : RunKpiResponseRsrpModel(e2NodeId, proposedDeltaDb);
+    const double predictedRsrpSuppress =
+        futureSuppress.valid && futureSuppress.servedUes == 0
+            ? safeEmptyRsrp
+            : RunKpiResponseRsrpModel(e2NodeId, 0.0);
 
     const double violationAllow = std::max(0.0, kRsrpQosThresholdDbm - predictedRsrpAllow);
     const double violationSuppress = std::max(0.0, kRsrpQosThresholdDbm - predictedRsrpSuppress);
@@ -898,80 +1152,100 @@ OranCmmConflictTriageNr::ComputeRlPolicyDecision(uint64_t e2NodeId,
 }
 
 double
-OranCmmConflictTriageNr::ComputeProactiveConflictLikelihood(
+OranCmmConflictTriageNr::ComputeProactiveRiskScore(
     uint64_t e2NodeId,
     const std::string& issuingRole,
     const std::string& icp,
     double proposedDeltaDb,
     const std::set<std::string>& activeRoles,
-    std::vector<double>* evidenceOut) const
+    ProactiveRiskEvidence* evidenceOut) const
 {
-    std::vector<double> evidence;
-
-    double pIcp = ComputeStructuralIcpEvidence(icp, issuingRole, activeRoles);
-    double pKpi = ComputeKpiEvidence(icp, issuingRole, activeRoles);
-
-    double pSeverity = std::max(0.0, std::min(1.0, std::abs(proposedDeltaDb) / 10.0));
+    NS_ABORT_MSG_IF(!std::isfinite(proposedDeltaDb),
+                    "Risk gate received a non-finite TxPower candidate");
+    ProactiveRiskEvidence evidence;
+    evidence.currentUes = GetNrUeCountForEnb(e2NodeId);
+    evidence.currentWorstRsrpDbm =
+        evidence.currentUes == 0 ? kEmptyCellRsrpDbm
+                                 : GetWorstServingRsrpForEnb(e2NodeId);
+    evidence.pIcp = ComputeStructuralIcpEvidence(icp, issuingRole, activeRoles);
+    evidence.pKpi = ComputeKpiEvidence(icp, issuingRole, activeRoles);
+    evidence.pSeverity =
+        std::max(0.0, std::min(1.0, std::abs(proposedDeltaDb) / 10.0));
 
     FutureCellPrediction future = PredictFutureCellState(e2NodeId, proposedDeltaDb);
+    evidence.futureValid = future.valid;
+    evidence.futureUes = future.servedUes;
+    evidence.pScope =
+        future.valid ? future.ueFraction : GetNrCellScopeFraction(e2NodeId);
 
-    double pScope = future.valid ? future.ueFraction : GetNrCellScopeFraction(e2NodeId);
-
-    double predictedWorstRsrp = kRsrpQosThresholdDbm + m_proactiveRsrpGuardDb;
+    evidence.predictedWorstRsrpDbm =
+        kRsrpQosThresholdDbm + m_proactiveRsrpGuardDb;
     if (future.valid)
     {
         if (future.servedUes > 0)
-            predictedWorstRsrp = future.worstPredictedRsrpDbm;
+            evidence.predictedWorstRsrpDbm = future.worstPredictedRsrpDbm;
+        else
+            evidence.predictor = "deterministic-empty-future";
     }
     else
     {
-        predictedWorstRsrp = GetWorstServingRsrpForEnb(e2NodeId) + proposedDeltaDb;
+        evidence.predictedWorstRsrpDbm =
+            evidence.currentWorstRsrpDbm + proposedDeltaDb;
     }
-    double predictedMarginDb = predictedWorstRsrp - kRsrpQosThresholdDbm;
-    double pRsrp = 1.0 - (predictedMarginDb / m_proactiveRsrpGuardDb);
-    pRsrp = std::max(0.0, std::min(1.0, pRsrp));
 
-    // Learned override: everything above (pIcp, pKpi, pSeverity, pScope) and
-    // everything below (pLoad, noisy-OR combination) stays identical to
-    // Method="proactive-gate" -- only pRsrp's source differs, so the two
-    // methods are a clean ablation (deterministic kinematic/pathloss
-    // projection vs. the trained multi-KPI model) rather than two
-    // differently-shaped gates.
-    if (m_method == "proactive-gate-learned" && m_kpiResponseRsrpEnabled && icp == "TxPower")
+    const bool emptyFuture = future.valid && future.servedUes == 0;
+    if (!emptyFuture && m_method == "proactive-gate-learned" &&
+        m_kpiResponseRsrpEnabled && icp == "TxPower")
     {
-        double learnedRsrp = RunKpiResponseRsrpModel(e2NodeId, proposedDeltaDb);
-        double learnedMarginDb = learnedRsrp - kRsrpQosThresholdDbm;
-        pRsrp = std::max(0.0, std::min(1.0, 1.0 - (learnedMarginDb / m_proactiveRsrpGuardDb)));
+        evidence.predictedWorstRsrpDbm =
+            RunKpiResponseRsrpModel(e2NodeId, proposedDeltaDb);
+        evidence.predictor = "mlp";
+        evidence.learnedModelUsed = true;
     }
-
-    // Same ablation logic as the MLP override above, using the LSTM's
-    // history-conditioned prediction instead of a single-tick one.
-    if (m_method == "proactive-gate-learned-lstm" && m_kpiResponseLstmEnabled && icp == "TxPower")
+    else if (!emptyFuture && m_method == "proactive-gate-learned-lstm" &&
+             m_kpiResponseLstmEnabled && icp == "TxPower")
     {
-        double learnedRsrp = RunKpiResponseLstmRsrpModel(e2NodeId, proposedDeltaDb);
-        double learnedMarginDb = learnedRsrp - kRsrpQosThresholdDbm;
-        pRsrp = std::max(0.0, std::min(1.0, 1.0 - (learnedMarginDb / m_proactiveRsrpGuardDb)));
+        if (HasFullRsrpHistory(e2NodeId))
+        {
+            evidence.predictedWorstRsrpDbm =
+                RunKpiResponseLstmRsrpModel(e2NodeId, proposedDeltaDb);
+            evidence.predictor = "lstm";
+            evidence.learnedModelUsed = true;
+        }
+        else
+        {
+            evidence.predictor = "deterministic-warmup";
+            evidence.warmup = true;
+        }
     }
 
-    double pLoad = future.valid
-                       ? future.loadFraction
-                       : std::max(0.0,
-                                  std::min(1.0,
-                                           GetNrDemandMbpsForGnb(e2NodeId) /
-                                               m_proactiveCellCapacityMbps));
-    double pRuntime = ComputeNoisyOr({pRsrp, pLoad});
-
-    evidence.push_back(pIcp);
-    evidence.push_back(pKpi);
-    evidence.push_back(pSeverity);
-    evidence.push_back(pScope);
-    evidence.push_back(pRuntime);
+    const double predictedMarginDb =
+        evidence.predictedWorstRsrpDbm - kRsrpQosThresholdDbm;
+    evidence.pRsrp =
+        std::max(0.0,
+                 std::min(1.0,
+                          1.0 - (predictedMarginDb / m_proactiveRsrpGuardDb)));
+    evidence.pLoad =
+        future.valid
+            ? future.loadFraction
+            : std::max(0.0,
+                       std::min(1.0,
+                                GetNrDemandMbpsForGnb(e2NodeId) /
+                                    m_proactiveCellCapacityMbps));
+    evidence.pRuntime = ComputeNoisyOr({evidence.pRsrp, evidence.pLoad});
 
     if (evidenceOut != nullptr)
         *evidenceOut = evidence;
 
-    double structuralPrior = ComputeNoisyOr({pIcp, pKpi, pSeverity, pScope});
-    return structuralPrior * pRuntime;
+    const double structuralPrior =
+        ComputeNoisyOr({evidence.pIcp,
+                        evidence.pKpi,
+                        evidence.pSeverity,
+                        evidence.pScope});
+    const double riskScore = structuralPrior * evidence.pRuntime;
+    NS_ABORT_MSG_IF(!std::isfinite(riskScore),
+                    "Proactive risk computation produced a non-finite score");
+    return riskScore;
 }
 
 // ── Main Filter ───────────────────────────────────────────────────────────────
@@ -986,54 +1260,115 @@ OranCmmConflictTriageNr::Filter(
     if (m_method == "proactive-gate-learned-lstm")
         UpdateRsrpHistoryBuffer();
 
-    std::set<std::string> allActiveRoles;
+    std::set<std::string> availableRoles;
     for (const auto& entry : inputCommands)
-        allActiveRoles.insert(LmToXappRole(std::get<0>(entry.first)));
+        availableRoles.insert(LmToXappRole(std::get<0>(entry.first)));
 
-    if (m_method == "proactive-gate" || m_method == "proactive-gate-learned" ||
-        m_method == "proactive-gate-rl" || m_method == "proactive-gate-learned-lstm")
+    if (IsProactiveMethod(m_method))
     {
-        std::set<uint64_t> predictorTargets;
         for (const auto& entry : inputCommands)
         {
-            if (std::get<0>(entry.first).find("KpiPrediction") == std::string::npos)
+            NS_ABORT_MSG_IF(std::get<0>(entry.first).find("KpiPrediction") !=
+                                std::string::npos,
+                            "A KPI-prediction advisor LM was supplied to the corrected "
+                            "proactive gate. Stage 1 accepts only real same-cell xApp "
+                            "commands and the advisor must not be configured as an actuator.");
+        }
+
+        // Stage 1: identify an actual positive CCO TxPower command on the same
+        // target and in this exact CMM batch. The registry does not trigger a
+        // decision on its own.
+        const CriticalPairEntry& criticalPair = kCriticalPairRegistry.front();
+        std::map<uint64_t, double> actualCcoPositiveDeltaByNode;
+        for (const auto& entry : inputCommands)
+        {
+            const std::string& lmName = std::get<0>(entry.first);
+            if (LmToXappRole(lmName) != criticalPair.affectedXapp)
                 continue;
             for (auto cmd : entry.second)
             {
-                Ptr<OranCommandNr2NrTxPower> txp = cmd->GetObject<OranCommandNr2NrTxPower>();
-                if (txp && txp->GetPowerDeltaDb() > 0.0)
-                    predictorTargets.insert(txp->GetTargetE2NodeId());
+                Ptr<OranCommandNr2NrTxPower> txp =
+                    cmd->GetObject<OranCommandNr2NrTxPower>();
+                if (!txp || txp->GetPowerDeltaDb() <= 0.0)
+                    continue;
+                NS_ABORT_MSG_IF(!std::isfinite(txp->GetPowerDeltaDb()),
+                                "CCO issued a non-finite TxPower command");
+                actualCcoPositiveDeltaByNode[txp->GetTargetE2NodeId()] +=
+                    txp->GetPowerDeltaDb();
             }
         }
-        uint32_t suppressed = 0;
-        for (auto& entry : inputCommands)
+
+        uint32_t fastPathSuppressed = 0;
+        if (m_enableCriticalPairFastPath)
         {
-            if (LmToXappRole(std::get<0>(entry.first)) != "ES")
-                continue;
-            auto& cmds = entry.second;
-            cmds.erase(
-                std::remove_if(cmds.begin(), cmds.end(),
-                    [this, &predictorTargets, &suppressed](Ptr<OranCommand> cmd) {
-                        Ptr<OranCommandNr2NrTxPower> txp =
-                            cmd->GetObject<OranCommandNr2NrTxPower>();
-                        if (txp && txp->GetPowerDeltaDb() < 0.0 &&
-                            predictorTargets.count(txp->GetTargetE2NodeId()))
-                        {
-                            suppressed++;
-                            EmitConflictEvent(txp->GetTargetE2NodeId(),
-                                              "TxPower",
-                                              "Prevented",
-                                              {"ES"},
-                                              {"KPI-Predictor"},
-                                              "ProactiveGate");
+            for (auto& entry : inputCommands)
+            {
+                if (LmToXappRole(std::get<0>(entry.first)) != criticalPair.sourceXapp)
+                    continue;
+                auto& cmds = entry.second;
+                cmds.erase(
+                    std::remove_if(
+                        cmds.begin(),
+                        cmds.end(),
+                        [this,
+                         &actualCcoPositiveDeltaByNode,
+                         &criticalPair,
+                         &fastPathSuppressed](Ptr<OranCommand> cmd) {
+                            Ptr<OranCommandNr2NrTxPower> txp =
+                                cmd->GetObject<OranCommandNr2NrTxPower>();
+                            if (!txp || txp->GetPowerDeltaDb() >= 0.0)
+                                return false;
+
+                            const uint64_t e2NodeId = txp->GetTargetE2NodeId();
+                            auto ccoIt = actualCcoPositiveDeltaByNode.find(e2NodeId);
+                            if (ccoIt == actualCcoPositiveDeltaByNode.end())
+                                return false;
+                            NS_ABORT_MSG_IF(!std::isfinite(txp->GetPowerDeltaDb()),
+                                            "ES issued a non-finite TxPower command");
+
+                            ProactiveRiskEvidence directEvidence;
+                            directEvidence.currentUes = GetNrUeCountForEnb(e2NodeId);
+                            directEvidence.currentWorstRsrpDbm =
+                                directEvidence.currentUes == 0
+                                    ? kEmptyCellRsrpDbm
+                                    : GetWorstServingRsrpForEnb(e2NodeId);
+                            directEvidence.predictor = "direct-pair";
+                            LogGateDecision(e2NodeId,
+                                            "direct-pair",
+                                            "SUPPRESS",
+                                            true,
+                                            criticalPair.sourceXapp,
+                                            criticalPair.affectedXapp,
+                                            txp->GetPowerDeltaDb(),
+                                            true,
+                                            ccoIt->second,
+                                            false,
+                                            0.0,
+                                            directEvidence);
+
+                            std::ostringstream msg;
+                            msg << "[GATE] t=" << Simulator::Now().GetSeconds()
+                                << "s e2=" << e2NodeId
+                                << " path=direct-pair pair="
+                                << criticalPair.sourceXapp << "-"
+                                << criticalPair.affectedXapp
+                                << " icp=" << criticalPair.controlParameter
+                                << " conflict_type=" << criticalPair.conflictType
+                                << " es_delta_db=" << txp->GetPowerDeltaDb()
+                                << " cco_delta_db=" << ccoIt->second
+                                << " decision=SUPPRESS";
+                            std::cout << msg.str() << "\n";
+                            NS_LOG_INFO(msg.str());
+                            LogLogicToStorage(msg.str());
+                            fastPathSuppressed++;
                             return true;
-                        }
-                        return false;
-                    }),
-                cmds.end());
+                        }),
+                    cmds.end());
+            }
         }
 
-        uint32_t priorSuppressed = 0;
+        // Stage 2: predictor-specific score for all remaining ES reductions.
+        uint32_t scoreSuppressed = 0;
         for (auto& entry : inputCommands)
         {
             const std::string role = LmToXappRole(std::get<0>(entry.first));
@@ -1044,13 +1379,18 @@ OranCmmConflictTriageNr::Filter(
             cmds.erase(
                 std::remove_if(cmds.begin(),
                                cmds.end(),
-                               [this, &allActiveRoles, &priorSuppressed, role](Ptr<OranCommand> cmd) {
+                               [this, &availableRoles, &scoreSuppressed, role](Ptr<OranCommand> cmd) {
                                    Ptr<OranCommandNr2NrTxPower> txp =
                                        cmd->GetObject<OranCommandNr2NrTxPower>();
                                    if (!txp || txp->GetPowerDeltaDb() >= 0.0)
                                        return false;
+                                   NS_ABORT_MSG_IF(!std::isfinite(txp->GetPowerDeltaDb()),
+                                                   "ES issued a non-finite TxPower command");
 
                                    bool suppress;
+                                   bool hasRiskEvidence = false;
+                                   double riskScore = 0.0;
+                                   ProactiveRiskEvidence evidence;
                                    std::ostringstream msg;
                                    msg << "[GATE] t=" << Simulator::Now().GetSeconds()
                                        << "s e2=" << txp->GetTargetE2NodeId()
@@ -1059,6 +1399,14 @@ OranCmmConflictTriageNr::Filter(
 
                                    if (m_method == "proactive-gate-rl")
                                    {
+                                       evidence.currentUes =
+                                           GetNrUeCountForEnb(txp->GetTargetE2NodeId());
+                                       evidence.currentWorstRsrpDbm =
+                                           evidence.currentUes == 0
+                                               ? kEmptyCellRsrpDbm
+                                               : GetWorstServingRsrpForEnb(
+                                                     txp->GetTargetE2NodeId());
+                                       evidence.predictor = "mlp-rl";
                                        double rewardAllow = 0.0;
                                        double rewardSuppress = 0.0;
                                        suppress = ComputeRlPolicyDecision(txp->GetTargetE2NodeId(),
@@ -1072,23 +1420,48 @@ OranCmmConflictTriageNr::Filter(
                                    }
                                    else
                                    {
-                                       std::vector<double> evidence;
-                                       double likelihood = ComputeProactiveConflictLikelihood(
+                                       riskScore = ComputeProactiveRiskScore(
                                            txp->GetTargetE2NodeId(),
                                            role,
                                            "TxPower",
                                            txp->GetPowerDeltaDb(),
-                                           allActiveRoles,
+                                           availableRoles,
                                            &evidence);
-                                       suppress = (likelihood >= m_proactiveRiskThreshold);
-                                       msg << " likelihood=" << likelihood
-                                           << " evidence={icp=" << evidence[0]
-                                           << ",kpi=" << evidence[1]
-                                           << ",severity=" << evidence[2]
-                                           << ",scope=" << evidence[3]
-                                           << ",runtime=" << evidence[4] << "}"
+                                       hasRiskEvidence = true;
+                                       suppress = (riskScore >= m_proactiveRiskThreshold);
+                                       msg << " path=score risk_score=" << riskScore
+                                           << " evidence={icp=" << evidence.pIcp
+                                           << ",kpi=" << evidence.pKpi
+                                           << ",severity=" << evidence.pSeverity
+                                           << ",scope=" << evidence.pScope
+                                           << ",runtime=" << evidence.pRuntime << "}"
                                            << " threshold=" << m_proactiveRiskThreshold;
                                    }
+
+                                   std::ostringstream affectedRoles;
+                                   bool firstAffected = true;
+                                   for (const auto& availableRole : availableRoles)
+                                   {
+                                       if (availableRole == role)
+                                           continue;
+                                       affectedRoles << (firstAffected ? "" : "|")
+                                                     << availableRole;
+                                       firstAffected = false;
+                                   }
+                                   LogGateDecision(txp->GetTargetE2NodeId(),
+                                                   m_method == "proactive-gate-rl"
+                                                       ? "rl-policy"
+                                                       : "score",
+                                                   suppress ? "SUPPRESS" : "ALLOW",
+                                                   false,
+                                                   role,
+                                                   affectedRoles.str(),
+                                                   txp->GetPowerDeltaDb(),
+                                                   false,
+                                                   0.0,
+                                                   hasRiskEvidence,
+                                                   riskScore,
+                                                   evidence);
 
                                    if (suppress)
                                    {
@@ -1096,23 +1469,12 @@ OranCmmConflictTriageNr::Filter(
                                        std::cout << msg.str() << "\n";
                                        NS_LOG_INFO(msg.str());
                                        LogLogicToStorage(msg.str());
-                                       std::vector<std::string> affected;
-                                       for (const auto& activeRole : allActiveRoles)
-                                       {
-                                           if (activeRole != role)
-                                               affected.push_back(activeRole);
-                                       }
-                                       EmitConflictEvent(txp->GetTargetE2NodeId(),
-                                                         "TxPower",
-                                                         "Prevented",
-                                                         {role},
-                                                         affected,
-                                                         "ProactiveGate");
-                                       priorSuppressed++;
+                                       scoreSuppressed++;
                                        return true;
                                    }
 
                                    msg << " decision=ALLOW";
+                                   std::cout << msg.str() << "\n";
                                    NS_LOG_INFO(msg.str());
                                    LogLogicToStorage(msg.str());
                                    return false;
@@ -1120,21 +1482,22 @@ OranCmmConflictTriageNr::Filter(
                 cmds.end());
         }
 
-        if (suppressed > 0)
+        if (fastPathSuppressed > 0)
         {
             std::ostringstream gateMsg;
             gateMsg << "[GATE] t=" << Simulator::Now().GetSeconds()
-                    << "s proactive-gate suppressed " << suppressed
-                    << " ES TXP- command(s) for " << predictorTargets.size()
-                    << " predicted-risk gNB(s)";
+                    << "s critical-pair fast path suppressed " << fastPathSuppressed
+                    << " ES TXP- command(s) for "
+                    << actualCcoPositiveDeltaByNode.size()
+                    << " same-cell CCO target(s)";
             std::cout << gateMsg.str() << "\n";
             NS_LOG_INFO(gateMsg.str());
         }
-        if (priorSuppressed > 0)
+        if (scoreSuppressed > 0)
         {
             std::ostringstream gateMsg;
             gateMsg << "[GATE] t=" << Simulator::Now().GetSeconds()
-                    << "s noisy-or prior suppressed " << priorSuppressed
+                    << "s risk-score gate suppressed " << scoreSuppressed
                     << " ES TXP- command(s)";
             std::cout << gateMsg.str() << "\n";
             NS_LOG_INFO(gateMsg.str());
@@ -1383,8 +1746,7 @@ OranCmmConflictTriageNr::Filter(
                 if (bestCmd)
                     result.push_back(bestCmd);
             }
-            else if (m_method == "qacm" || m_method == "proactive-gate" ||
-                     m_method == "proactive-gate-learned" || m_method == "proactive-gate-rl")
+            else if (m_method == "qacm" || IsProactiveMethod(m_method))
             {
                 double worstRsrp  = GetWorstServingRsrpForEnb(e2NodeId);
                 double margin     = worstRsrp - kRsrpQosThresholdDbm;
@@ -1407,21 +1769,7 @@ OranCmmConflictTriageNr::Filter(
             }
             else
             {
-                NS_LOG_WARN("Unknown triage method '" << m_method
-                            << "'; falling back to priority.");
-                int bestPri = std::numeric_limits<int>::max();
-                Ptr<OranCommandNr2NrTxPower> bestCmd = nullptr;
-                for (auto& pr : cmds)
-                {
-                    int pri = LmPriority(pr.first);
-                    if (pri < bestPri)
-                    {
-                        bestPri = pri;
-                        bestCmd = pr.second;
-                    }
-                }
-                if (bestCmd)
-                    result.push_back(bestCmd);
+                NS_ABORT_MSG("Unsupported triage method reached arbitration: " << m_method);
             }
         }
     } // for each gNB
@@ -1452,7 +1800,7 @@ OranCmmConflictTriageNr::Filter(
                 const std::string& managingRole = kxit->second;
                 if (issuingSet.count(managingRole))
                     continue;
-                if (!allActiveRoles.count(managingRole))
+                if (!availableRoles.count(managingRole))
                     continue;
 
                 affectedRoles.insert(managingRole);

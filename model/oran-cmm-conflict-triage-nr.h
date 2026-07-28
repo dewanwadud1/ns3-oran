@@ -52,20 +52,18 @@ class OranCmmConflictTriageNr : public OranCmm
     OranCmmConflictTriageNr();
     ~OranCmmConflictTriageNr() override;
 
+    void Activate() override;
+
     /**
-     * ONNX model path for the learned KPI-response RSRP predictor (see
-     * workspace/ml/kpi_predictor/train_kpi_response.py). Empty (the
-     * default) disables it -- Method="proactive-gate-learned" without a
-     * path set falls back to the deterministic pRsrp term, same as
-     * Method="proactive-gate".
+     * ONNX model path for the learned base-RSRP predictor. It is mandatory
+     * for Method="proactive-gate-learned" and Method="proactive-gate-rl".
      */
     void SetKpiResponseRsrpOnnxPath(const std::string& path);
 
     /**
      * ONNX model path for the LSTM counterpart of the KPI-response RSRP
      * predictor (see workspace/ml/kpi_predictor/train_kpi_response_lstm.py).
-     * Empty (the default) disables it. Selected via
-     * Method="proactive-gate-learned-lstm", independent of
+     * It is mandatory for Method="proactive-gate-learned-lstm", independent of
      * SetKpiResponseRsrpOnnxPath's MLP path -- the two are mutually
      * exclusive gate instantiations, not combinable in one run.
      */
@@ -91,6 +89,25 @@ class OranCmmConflictTriageNr : public OranCmm
     std::vector<ConflictEventRecord> GetAndResetConflictEvents(uint64_t e2NodeId);
 
   private:
+    struct ProactiveRiskEvidence
+    {
+        double pIcp = 0.0;
+        double pKpi = 0.0;
+        double pSeverity = 0.0;
+        double pScope = 0.0;
+        double pRsrp = 0.0;
+        double pLoad = 0.0;
+        double pRuntime = 0.0;
+        double currentWorstRsrpDbm = 0.0;
+        double predictedWorstRsrpDbm = 0.0;
+        uint32_t currentUes = 0;
+        uint32_t futureUes = 0;
+        bool futureValid = false;
+        bool learnedModelUsed = false;
+        bool warmup = false;
+        std::string predictor = "deterministic";
+    };
+
     struct ConflictRecord
     {
         uint32_t persistenceCount = 0;
@@ -121,33 +138,17 @@ class OranCmmConflictTriageNr : public OranCmm
     uint32_t GetNrUeCountForEnb(uint64_t e2NodeId) const;
 
     /**
-     * Learned counterpart to the deterministic pRsrp term inside
-     * ComputeProactiveConflictLikelihood: runs m_kpiResponseRsrpSession on
-     * the CMM-accessible state (see FEATURE ORDER note above
-     * train_kpi_response.py's STATE_COLS -- must match exactly) plus the
-     * proposed TxPower delta, returning predicted next-tick min RSRP (dBm).
-     * TxPower-only for now (delta_cio_db/delta_ttt_ms/delta_ret_deg are
-     * fixed at 0 in this call path) -- see that script's docstring for why
-     * avg_sinr_db/cdr/hsr/tl/ee_bits_per_j/cell_throughput_mbps aren't
-     * inputs yet (not present in OranDataRepository, example-file-local).
+     * Physics-guided learned counterpart to the deterministic pRsrp term.
+     * The MLP consumes only the eight current-state features and predicts the
+     * no-action next-tick RSRP. The candidate TxPower delta is then added
+     * exactly in C++, guaranteeing the expected dB-domain direction.
      */
     double RunKpiResponseRsrpModel(uint64_t e2NodeId, double proposedTxpDeltaDb) const;
 
     /**
-     * LSTM counterpart of RunKpiResponseRsrpModel: same task (predict
-     * next-tick min RSRP given a proposed TxPower delta), but conditioned on
-     * a kRsrpHistoryWindow-cycle history of cell state instead of just the
-     * current tick, via m_rsrpHistoryBuffer. Requires
-     * UpdateRsrpHistoryBuffer() to have already been called this cycle
-     * (done once at the top of Filter()) so the buffer reflects the current
-     * tick's state, not a stale one.
-     *
-     * Input features deliberately exclude absolute txp_dbm (unlike the
-     * offline model-comparison's SEQ_COLS) -- this class has no accessor for
-     * a cell's absolute TxPower, only proposed deltas; see
-     * train_kpi_response_lstm.py's docstring. The per-tick window uses
-     * exactly STATE_COLS (the same 8 features RunKpiResponseRsrpModel
-     * already reads), so no new OranDataRepository access is needed.
+     * LSTM counterpart of RunKpiResponseRsrpModel. It consumes four real
+     * state snapshots and predicts the no-action next-tick RSRP. The
+     * candidate TxPower delta is added exactly in C++.
      */
     double RunKpiResponseLstmRsrpModel(uint64_t e2NodeId, double proposedTxpDeltaDb) const;
 
@@ -157,11 +158,11 @@ class OranCmmConflictTriageNr : public OranCmm
      * known gNB, for RunKpiResponseLstmRsrpModel's history window. Called
      * once at the top of Filter(), guarded by m_lastHistoryUpdateTime so
      * repeated Filter() calls within the same cycle (if any) don't push
-     * duplicate entries. Cells with fewer than kRsrpHistoryWindow samples
-     * so far (early in the run) get the earliest available sample repeated
-     * to pad the window, rather than special-casing a shorter window.
+     * duplicate entries. No synthetic repeat-padding is used. The gate stays
+     * deterministic until four real snapshots exist for the target cell.
      */
     void UpdateRsrpHistoryBuffer();
+    bool HasFullRsrpHistory(uint64_t e2NodeId) const;
 
     FutureCellPrediction PredictFutureCellState(uint64_t e2NodeId,
                                                 double proposedDeltaDb) const;
@@ -172,12 +173,30 @@ class OranCmmConflictTriageNr : public OranCmm
     double ComputeKpiEvidence(const std::string& icp,
                               const std::string& issuingRole,
                               const std::set<std::string>& activeRoles) const;
-    double ComputeProactiveConflictLikelihood(uint64_t e2NodeId,
-                                              const std::string& issuingRole,
-                                              const std::string& icp,
-                                              double proposedDeltaDb,
-                                              const std::set<std::string>& activeRoles,
-                                              std::vector<double>* evidenceOut) const;
+    double ComputeProactiveRiskScore(uint64_t e2NodeId,
+                                    const std::string& issuingRole,
+                                    const std::string& icp,
+                                    double proposedDeltaDb,
+                                    const std::set<std::string>& activeRoles,
+                                    ProactiveRiskEvidence* evidenceOut) const;
+
+    void ValidateConfiguration() const;
+    void ValidateMlpSchema() const;
+    void ValidateLstmSchema() const;
+    void SetConflictLogFile(const std::string& path);
+    void SetGateDecisionLogFile(const std::string& path);
+    void LogGateDecision(uint64_t e2NodeId,
+                         const std::string& path,
+                         const std::string& decision,
+                         bool actualSameCellPair,
+                         const std::string& sourceXapp,
+                         const std::string& affectedXapp,
+                         double esDeltaDb,
+                         bool hasCcoDelta,
+                         double ccoDeltaDb,
+                         bool hasRiskEvidence,
+                         double riskScore,
+                         const ProactiveRiskEvidence& evidence);
 
     /**
      * Model-based, one-step-lookahead RL policy for Method="proactive-gate-rl":
@@ -185,8 +204,8 @@ class OranCmmConflictTriageNr : public OranCmm
      * (the ALLOW hypothesis) and once at delta=0 (the SUPPRESS hypothesis,
      * i.e. what happens if this specific ES command is blocked) -- and
      * picks whichever action a reward function prefers, instead of
-     * thresholding an abstract noisy-OR likelihood the way
-     * ComputeProactiveConflictLikelihood does. reward(ALLOW) = m_rlEnergyValue
+     * thresholding an abstract noisy-OR risk score the way
+     * ComputeProactiveRiskScore does. reward(ALLOW) = m_rlEnergyValue
      * - m_rlPenaltyWeight * predicted_violation_depth_if_allowed;
      * reward(SUPPRESS) = -m_rlPenaltyWeight * predicted_violation_depth_if_suppressed.
      * m_rlEnergyValue is calibrated to the empirical mean incremental RSRP
@@ -247,6 +266,7 @@ class OranCmmConflictTriageNr : public OranCmm
     double      m_wPersistence;
     double      m_wScope;
     double      m_proactiveRiskThreshold;
+    bool        m_enableCriticalPairFastPath;
     double      m_proactiveRsrpGuardDb;
     double      m_proactiveCellCapacityMbps;
     uint32_t    m_predictionHorizonCycles;
@@ -255,15 +275,19 @@ class OranCmmConflictTriageNr : public OranCmm
     double      m_rsrpPathlossExponent;
     std::string m_conflictLogFile;
     std::ofstream m_logStream;
+    std::string m_gateDecisionLogFile;
+    std::ofstream m_gateDecisionLogStream;
+    uint64_t m_nextGateEventId = 1;
 
     double      m_rlEnergyValue;
     double      m_rlPenaltyWeight;
 
     bool m_kpiResponseRsrpEnabled = false;
+    std::string m_kpiResponseRsrpOnnxPath;
     Ort::Env m_env;
     // mutable: Ort::Session::Run() isn't const (it has internal inference
     // engine/scratch-buffer state), but RunKpiResponseRsrpModel and
-    // ComputeProactiveConflictLikelihood are logically pure computations and
+    // ComputeProactiveRiskScore are logically pure computations and
     // stay const to match the rest of this class's evidence/scoring
     // functions -- same reasoning as any cache/engine-handle member.
     mutable Ort::Session m_kpiResponseRsrpSession{nullptr};
@@ -271,6 +295,7 @@ class OranCmmConflictTriageNr : public OranCmm
     Ort::AllocatorWithDefaultOptions m_allocator;
 
     bool m_kpiResponseLstmEnabled = false;
+    std::string m_kpiResponseLstmOnnxPath;
     mutable Ort::Session m_kpiResponseLstmSession{nullptr};
 
     // History window for RunKpiResponseLstmRsrpModel: kRsrpHistorySeqLen
@@ -281,6 +306,7 @@ class OranCmmConflictTriageNr : public OranCmm
     // only reads, staying const like RunKpiResponseRsrpModel.
     static constexpr std::size_t kRsrpHistoryWindow = 4;
     static constexpr std::size_t kRsrpHistorySeqLen = 8;
+    static constexpr double kEmptyCellRsrpDbm = -96.0;
     std::map<uint64_t, std::deque<std::array<float, kRsrpHistorySeqLen>>> m_rsrpHistoryBuffer;
     Time m_lastHistoryUpdateTime = Time::Min();
 };

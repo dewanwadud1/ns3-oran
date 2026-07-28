@@ -32,7 +32,7 @@
  *
  * UE mobility-mode diversity (7 profiles), traffic-type diversity
  * (eMBB/URLLC/mMTC/V2X), bandwidth-capacity-aware MLB, and the full
- * conflict-event-per-CSV-row KPI pipeline are all preserved unchanged.
+ * one-state-row-per-cell KPI pipeline are all preserved.
  */
 
 #include "ns3/antenna-module.h"
@@ -84,6 +84,9 @@ static constexpr double kTlThresh = 0.80;
 static constexpr double kCentralFrequencyHz = 3.5e9;
 static constexpr double kBandwidthHz = 20e6;
 static constexpr uint16_t kNumerology = 1;
+// Reporter objects retain OranReportTriggerPeriodic's unchanged 1 s cadence.
+// --report-interval controls only the terminator send/push scheduler.
+static constexpr double kRepositoryRadioRefreshSec = 1.0;
 
 // Keyed by the globally-unique ns-3 UE node index, NOT rnti: RNTI is
 // assigned per-cell (each of the 13 gNBs independently numbers its own
@@ -713,7 +716,10 @@ LogCellState(Time interval, double lmIntervalSec, Ptr<OranCmmConflictTriageNr> t
                         << "," << cp.cioDb << "," << cp.tttSec * 1000.0 << "," << cp.hysDb << ","
                         << cp.retDeg << "," << nUes << "," << (nUes > 0 ? minRsrp : 0.0) << ","
                         << avgSinr << "," << cdr << "," << hsr << "," << tl << "," << ee << ","
-                        << cellThrMbps << "," << cellThrMbps << "," << enbCapacityMbps << ","
+                        << energyConsumedJ << "," << cellThrMbps << ","
+                        // Legacy column name retained for compatibility. This is received
+                        // interval traffic and is used as a traffic/utilization proxy.
+                        << cellThrMbps << "," << enbCapacityMbps << ","
                         << (cellThrMbps / enbCapacityMbps) << "," << att << "," << ok << "," << fail
                         << "," << pingPong << "," << connTimeout << "," << txpFreq << "," << cioFreq
                         << "," << retFreq << "," << tttFreq << "," << txpBy << "," << cioBy << ","
@@ -728,6 +734,7 @@ LogCellState(Time interval, double lmIntervalSec, Ptr<OranCmmConflictTriageNr> t
                         << kNumerology << "," << (kBandwidthHz / 1e6) << ","
                         << (kCentralFrequencyHz / 1e9) << "\n";
             g_kpiCsvFile.flush();
+            NS_ABORT_MSG_IF(!g_kpiCsvFile.good(), "Failed writing KPI CSV");
         };
 
         if (conflictEvents.empty())
@@ -736,13 +743,25 @@ LogCellState(Time interval, double lmIntervalSec, Ptr<OranCmmConflictTriageNr> t
         }
         else
         {
+            std::set<std::string> conflictTypes;
+            std::set<std::string> conflictIcps;
+            std::set<std::string> conflictingXapps;
+            std::set<std::string> affectedXapps;
+            std::set<std::string> winnerXapps;
             for (const auto& ev : conflictEvents)
             {
-                std::set<std::string> conflictingSet(ev.conflicting.begin(), ev.conflicting.end());
-                std::set<std::string> affectedSet(ev.affected.begin(), ev.affected.end());
-                writeCsvRow(ev.type, ev.icp, joinRoles(conflictingSet), joinRoles(affectedSet),
-                           ev.winner);
+                conflictTypes.insert(ev.type);
+                conflictIcps.insert(ev.icp);
+                conflictingXapps.insert(ev.conflicting.begin(), ev.conflicting.end());
+                affectedXapps.insert(ev.affected.begin(), ev.affected.end());
+                if (!ev.winner.empty())
+                    winnerXapps.insert(ev.winner);
             }
+            writeCsvRow(joinRoles(conflictTypes),
+                        joinRoles(conflictIcps),
+                        joinRoles(conflictingXapps),
+                        joinRoles(affectedXapps),
+                        joinRoles(winnerXapps));
         }
     }
 
@@ -760,6 +779,7 @@ main(int argc, char* argv[])
 {
     std::string enbPosFile = "/workspace/data/ns3_positions_Three_IE.txt";
     std::string conflictLog = "";
+    std::string gateLog = "";
     std::string kpiCsvPath = "";
     double pingPongWindowSec = 5.0;
     double enbCapacityMbps = 50.0;
@@ -774,11 +794,9 @@ main(int argc, char* argv[])
     double calibLowDbm = 10.0;
     double calibHighDbm = 45.0;
     uint32_t calibPeriodCycles = 6;
-    double reportInterval = 0.5; // E2 measurement-report push cadence; independent of
-                                  // lmInterval (the RIC's decision cadence) so that a large
-                                  // --lm-interval (e.g. to hold power fixed for a PTX-sweep
-                                  // calibration run) doesn't also starve the data repository
-                                  // of RSRP/RSRQ reports.
+    // Terminator send/push scheduler. Reporter objects still refresh radio
+    // measurements on OranReportTriggerPeriodic's unchanged 1.0 s cadence.
+    double reportInterval = 0.5;
     double txPower = 35.0; // matches LTE capstone's macro-cell starting power for this same
                            // real Dublin site topology -- 20dBm (this file's prior default)
                            // was far too low for real inter-site macro distances, causing
@@ -796,9 +814,8 @@ main(int argc, char* argv[])
     double ueSpeed = 3.0;
     std::string dbFile = "oran-nr-dublin-four-xapp.db";
     std::string mode = "reactive";
-    double proactiveThresh = -90.0;
-    double emaAlpha = 0.3;
-    uint32_t predHorizon = 5;
+    uint32_t predHorizon = 1;
+    bool enableCriticalPairFastPath = true;
     double proactiveRiskThreshold = 0.65;
     double proactiveRsrpGuardDb = 10.0;
     // If set (with --mode=proactive), Method becomes "proactive-gate-learned"
@@ -817,7 +834,7 @@ main(int argc, char* argv[])
     // Method becomes "proactive-gate-rl" instead of "proactive-gate-learned":
     // a model-based one-step-lookahead reward policy (reward(ALLOW) vs
     // reward(SUPPRESS), both from the same learned RSRP model) replaces the
-    // noisy-OR-likelihood-vs-threshold decision rule. See
+    // noisy-OR-risk-score-vs-threshold decision rule. See
     // OranCmmConflictTriageNr::ComputeRlPolicyDecision.
     bool useRlGate = false;
     double rlEnergyValue = 2.4;
@@ -839,7 +856,10 @@ main(int argc, char* argv[])
     cmd.AddValue("n-ues-per-enb", "UEs per gNB", nUesPerEnb);
     cmd.AddValue("sim-time", "Simulation duration (s)", simTime);
     cmd.AddValue("lm-interval", "LM query interval (s)", lmInterval);
-    cmd.AddValue("report-interval", "E2 measurement-report push interval (s)", reportInterval);
+    cmd.AddValue("report-interval",
+                 "E2 terminator send/push interval (s); repository radio measurements retain "
+                 "the 1.0 s periodic reporter refresh",
+                 reportInterval);
     cmd.AddValue("calibrate-txp-lag",
                  "Diagnostic-only: replace all 4 xApps with a large known-schedule "
                  "TxPower square wave (OranLmNr2NrTxpCalibration) to measure the "
@@ -861,6 +881,9 @@ main(int argc, char* argv[])
     cmd.AddValue("mlb-threshold", "MLB load imbalance threshold", mlbThresh);
     cmd.AddValue("ue-speed", "UE mobility speed (m/s)", ueSpeed);
     cmd.AddValue("conflict-log", "CDC CSV output path", conflictLog);
+    cmd.AddValue("gate-log",
+                 "Independent proactive gate-decision CSV output path",
+                 gateLog);
     cmd.AddValue("kpi-csv",
                  "Combined per-cycle, per-eNB parameter+KPI CSV output path (empty=disabled)",
                  kpiCsvPath);
@@ -871,11 +894,12 @@ main(int argc, char* argv[])
                  enbCapacityMbps);
     cmd.AddValue("db-file", "SQLite data-repository output path", dbFile);
     cmd.AddValue("mode", "baseline|reactive|proactive", mode);
-    cmd.AddValue("proactive-thresh", "KPI predictor RSRP threshold (dBm)", proactiveThresh);
-    cmd.AddValue("ema-alpha", "EMA smoothing factor", emaAlpha);
     cmd.AddValue("pred-horizon", "Prediction horizon (cycles)", predHorizon);
+    cmd.AddValue("enable-critical-pair-fast-path",
+                 "Enable the critical ES--CCO TxPower fast path",
+                 enableCriticalPairFastPath);
     cmd.AddValue("proactive-risk-threshold",
-                 "Noisy-OR conflict likelihood threshold for suppressing risky ES commands",
+                 "Noisy-OR conflict-risk score threshold for suppressing risky ES commands",
                  proactiveRiskThreshold);
     cmd.AddValue("kpi-response-rsrp-onnx-path",
                  "ONNX path for the learned KPI-response RSRP model; if set (with "
@@ -890,7 +914,7 @@ main(int argc, char* argv[])
     cmd.AddValue("use-rl-gate",
                  "With --mode=proactive and a set --kpi-response-rsrp-onnx-path, use the "
                  "model-based RL reward policy (Method=\"proactive-gate-rl\") instead of the "
-                 "noisy-OR-likelihood threshold policy",
+                 "noisy-OR risk-score threshold policy",
                  useRlGate);
     cmd.AddValue("rl-energy-value", "RL reward for allowing an ES TxPower cut (dB-equivalent)",
                 rlEnergyValue);
@@ -922,14 +946,79 @@ main(int argc, char* argv[])
     cmd.Parse(argc, argv);
     g_pingPongWindowSec = pingPongWindowSec;
 
+    const std::set<std::string> validModes{"baseline", "reactive", "proactive"};
+    NS_ABORT_MSG_IF(!validModes.count(mode),
+                    "Invalid --mode=\"" << mode
+                                        << "\"; expected baseline, reactive, or proactive");
+    NS_ABORT_MSG_IF(!kpiResponseRsrpOnnxPath.empty() &&
+                        !kpiResponseRsrpLstmOnnxPath.empty(),
+                    "MLP and LSTM KPI-response model paths are mutually exclusive");
+    NS_ABORT_MSG_IF(mode != "proactive" &&
+                        (!kpiResponseRsrpOnnxPath.empty() ||
+                         !kpiResponseRsrpLstmOnnxPath.empty() || useRlGate),
+                    "Learned/RL gate options require --mode=proactive");
+    NS_ABORT_MSG_IF(useRlGate && kpiResponseRsrpOnnxPath.empty(),
+                    "--use-rl-gate requires --kpi-response-rsrp-onnx-path");
+    NS_ABORT_MSG_IF(useRlGate && !kpiResponseRsrpLstmOnnxPath.empty(),
+                    "--use-rl-gate cannot be combined with the LSTM gate");
+    NS_ABORT_MSG_IF(!gateLog.empty() && mode != "proactive",
+                    "--gate-log is valid only with --mode=proactive");
+    NS_ABORT_MSG_IF(simTime <= 2.5, "--sim-time must be greater than 2.5 s");
+    NS_ABORT_MSG_IF(lmInterval <= 0.0 || reportInterval <= 0.0,
+                    "LM and report intervals must be positive");
+    NS_ABORT_MSG_IF(enbCapacityMbps <= 0.0, "--enb-capacity-mbps must be positive");
+    NS_ABORT_MSG_IF(predHorizon == 0, "--pred-horizon must be at least one cycle");
+    NS_ABORT_MSG_IF(mode == "proactive" &&
+                        (predHorizon != 1 || std::abs(lmInterval - 0.5) > 1e-9),
+                    "The validated proactive predictor contract requires "
+                    "--pred-horizon=1 and --lm-interval=0.5");
+    NS_ABORT_MSG_IF(mode == "proactive" &&
+                        (!std::isfinite(esStepDb) ||
+                         std::abs(esStepDb - 1.0) > 1e-9),
+                    "The validated proactive model domain requires "
+                    "--es-step-db=1");
+
+    std::string selectedCmmMethod =
+        mode == "baseline" ? "noop" : (mode == "reactive" ? "qacm" : "proactive-gate");
+    if (mode == "proactive")
+    {
+        selectedCmmMethod =
+            !kpiResponseRsrpLstmOnnxPath.empty()
+                ? "proactive-gate-learned-lstm"
+                : (kpiResponseRsrpOnnxPath.empty()
+                       ? "proactive-gate"
+                       : (useRlGate ? "proactive-gate-rl" : "proactive-gate-learned"));
+    }
+    if (calibrateTxpLag)
+        selectedCmmMethod = "noop";
+    std::cout << "[CONFIG] mode=" << mode
+              << " cmm_method=" << selectedCmmMethod
+              << " sim_time_s=" << simTime
+              << " lm_interval_s=" << lmInterval
+              << " terminator_send_interval_s=" << reportInterval
+              << " repository_radio_refresh_s=" << kRepositoryRadioRefreshSec
+              << " prediction_horizon_cycles=" << predHorizon
+              << " prediction_horizon_s=" << predHorizon * lmInterval
+              << " critical_pair_fast_path=" << enableCriticalPairFastPath
+              << " risk_threshold=" << proactiveRiskThreshold
+              << " cco_ret_step_deg=" << ccoRetStep
+              << " mlp_model=" << (kpiResponseRsrpOnnxPath.empty() ? "none"
+                                                                    : kpiResponseRsrpOnnxPath)
+              << " lstm_model=" << (kpiResponseRsrpLstmOnnxPath.empty()
+                                        ? "none"
+                                        : kpiResponseRsrpLstmOnnxPath)
+              << "\n";
+
     Config::SetDefault("ns3::NrRlcUm::MaxTxBufferSize", UintegerValue(1000 * 1024));
 
     if (!kpiCsvPath.empty())
     {
         g_kpiCsvFile.open(kpiCsvPath);
+        NS_ABORT_MSG_IF(!g_kpiCsvFile.is_open(), "Cannot open KPI CSV: " << kpiCsvPath);
         g_kpiCsvFile << "time_s,enb_e2id,cell_id,"
                        "txp_dbm,cio_db,ttt_ms,hys_db,ret_deg,"
-                       "n_ues,min_rsrp_dbm,avg_sinr_db,cdr,hsr,tl,ee_bits_per_j,cell_throughput_mbps,"
+                       "n_ues,min_rsrp_dbm,avg_sinr_db,cdr,hsr,tl,ee_bits_per_j,energy_consumed_j,"
+                       "cell_throughput_mbps,"
                        "demand_mbps,capacity_mbps,demand_capacity_ratio,"
                        "ho_attempts,ho_ok,ho_fail,ping_pong,conn_timeouts,"
                        "puf_txp,puf_cio,puf_ret,puf_ttt,"
@@ -939,6 +1028,8 @@ main(int argc, char* argv[])
                        "thr_rsrp_dbm,thr_sinr_db,thr_cdr,thr_hsr,thr_tl,thr_ee,"
                        "rsrp_viol,sinr_viol,cdr_viol,hsr_viol,tl_viol,ee_viol,"
                        "numerology,bandwidth_mhz,carrier_freq_ghz\n";
+        NS_ABORT_MSG_IF(!g_kpiCsvFile.good(),
+                        "Cannot write KPI CSV header: " << kpiCsvPath);
     }
 
     LogComponentEnable("OranLmNr2NrCoverageCapacityOptimization",
@@ -1356,31 +1447,13 @@ main(int argc, char* argv[])
                                       "CriticalFractionThreshold",
                                       DoubleValue(ccoCritFrac),
                                       "RetStepDeg",
-                                      DoubleValue(0.0));
+                                      DoubleValue(ccoRetStep));
         }
 
-        oranHelper->AddLogicModule("ns3::OranLmNr2NrKpiPrediction",
-                                  "ProactiveThresholdDbm",
-                                  DoubleValue(proactiveThresh),
-                                  "ReactiveThresholdDbm",
-                                  DoubleValue(-115.0),
-                                  "EmaAlpha",
-                                  DoubleValue(emaAlpha),
-                                  "StepSizeDb",
-                                  DoubleValue(1.0),
-                                  "PredictionHorizon",
-                                  UintegerValue(predHorizon),
-                                  "MinRsrpSamples",
-                                  UintegerValue(1));
-        // kpiResponseRsrpLstmOnnxPath takes priority over kpiResponseRsrpOnnxPath
-        // if both are set -- the two are mutually exclusive gate
-        // instantiations, not combinable in one run.
-        const std::string gateMethod =
-            !kpiResponseRsrpLstmOnnxPath.empty()
-                ? "proactive-gate-learned-lstm"
-                : (kpiResponseRsrpOnnxPath.empty()
-                       ? "proactive-gate"
-                       : (useRlGate ? "proactive-gate-rl" : "proactive-gate-learned"));
+        // Stage 1 now consumes only the real ES and CCO commands already in
+        // this CMM batch. No coverage-advisor LM is installed or allowed to
+        // actuate the network.
+        const std::string& gateMethod = selectedCmmMethod;
         // Set via Config::SetDefault, not SetConflictMitigationModule's
         // n0..n7 attribute-pair list below -- that's already at its 8-pair
         // limit (see helper/oran-helper.h). Harmless when Method isn't
@@ -1390,8 +1463,12 @@ main(int argc, char* argv[])
                            DoubleValue(rlEnergyValue));
         Config::SetDefault("ns3::OranCmmConflictTriageNr::RlPenaltyWeight",
                            DoubleValue(rlPenaltyWeight));
+        Config::SetDefault("ns3::OranCmmConflictTriageNr::EnableCriticalPairFastPath",
+                           BooleanValue(enableCriticalPairFastPath));
         Config::SetDefault("ns3::OranCmmConflictTriageNr::KpiResponseRsrpLstmOnnxPath",
                            StringValue(kpiResponseRsrpLstmOnnxPath));
+        Config::SetDefault("ns3::OranCmmConflictTriageNr::GateDecisionLogFile",
+                           StringValue(gateLog));
         if (conflictLog.empty())
             oranHelper->SetConflictMitigationModule("ns3::OranCmmConflictTriageNr", "Method",
                                                      StringValue(gateMethod),
@@ -1448,8 +1525,12 @@ main(int argc, char* argv[])
     if (!groundTruthPath.empty())
     {
         groundTruthFile.open(groundTruthPath);
+        NS_ABORT_MSG_IF(!groundTruthFile.is_open(),
+                        "Cannot open ground-truth CSV: " << groundTruthPath);
         groundTruthFile << "time,ue_idx,mode,velocity,accel,jerk,bearing_rate,pos_x,pos_y,"
                           "rsrp_reports,los_reports\n";
+        NS_ABORT_MSG_IF(!groundTruthFile.good(),
+                        "Cannot write ground-truth CSV header: " << groundTruthPath);
         // Fixed 2s cadence, independent of --lm-interval: ground-truth collection
         // must keep working even when --lm-interval is set very large (e.g. to
         // hold TxPower fixed during a PTX-sweep calibration run for CCO).
@@ -1464,7 +1545,11 @@ main(int argc, char* argv[])
     if (!losTracePath.empty())
     {
         g_losTraceFile.open(losTracePath);
+        NS_ABORT_MSG_IF(!g_losTraceFile.is_open(),
+                        "Cannot open LOS trace CSV: " << losTracePath);
         g_losTraceFile << "time_s,ue_idx,cell_id,los_state,rsrp_dbm,dist2d_m\n";
+        NS_ABORT_MSG_IF(!g_losTraceFile.good(),
+                        "Cannot write LOS trace CSV header: " << losTracePath);
     }
 
     // ── UE E2 terminators ─────────────────────────────────────────────────────
