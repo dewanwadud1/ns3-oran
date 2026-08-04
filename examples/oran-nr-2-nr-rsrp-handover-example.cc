@@ -34,9 +34,14 @@ NS_LOG_COMPONENT_DEFINE("OranNr2NrRsrpHandoverExample");
 
 // Trace handover events (NrUeRrc's HandoverEndOk: imsi, cellId, rnti -- same
 // order as LteUeRrc, confirmed against the real nr module source).
+static uint32_t g_handoverCount = 0;
+
 void
 HandoverTrace(Ptr<OutputStreamWrapper> stream, uint64_t imsi, uint16_t cellid, uint16_t rnti)
 {
+    g_handoverCount++;
+    std::cout << Simulator::Now().GetSeconds() << "s: UE " << imsi << " handed over to cell "
+              << cellid << " (RNTI " << rnti << ")" << std::endl;
     *stream->GetStream() << Simulator::Now().GetSeconds() << " " << imsi << " " << cellid << " "
                          << rnti << std::endl;
 }
@@ -353,6 +358,8 @@ main(int argc, char* argv[])
 
     Simulator::Stop(simTime);
     Simulator::Run();
+
+    std::cout << "\nRESULT: handover_count " << g_handoverCount << std::endl;
 
     Simulator::Destroy();
     return 0;
