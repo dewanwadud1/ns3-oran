@@ -1,0 +1,16 @@
+{
+  "validation": [
+    "All 41 frozen-artifact manifest hashes matched.",
+    "Both radio/cache module-assembly variants matched the frozen controller hashes.",
+    "Existing output module directories were rejected without replacement.",
+    "Original frozen scalar-selector exhaustive-search comparison passed 300 trials using a standalone host harness.",
+    "Paired-interval and net ES analyses executed successfully.",
+    "Operational/conflict and runtime plots regenerated from bundled summaries."
+  ],
+  "not_performed": [
+    "Full ns-3/NR simulator rebuild: Docker daemon is stopped.",
+    "Fresh radio-policy simulations or independent replay of full raw campaign logs."
+  ],
+  "host_python": "3.13.5",
+  "scope": "Release/source packaging only; no policy, threshold, model or raw radio-result changes."
+}

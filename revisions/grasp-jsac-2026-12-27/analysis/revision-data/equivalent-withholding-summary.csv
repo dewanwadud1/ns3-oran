@@ -1,0 +1,5 @@
+profile,withheld,exact_icic_selected,exact_icic_emitted,representative_vetoed,equivalent_icic_output_pct_of_withheld
+full,387,387,148.2,238.8,38.30749540063816
+mlp,422.8,422.8,24.1,398.7,5.713676414039735
+lstm,417.4,417.4,23.1,394.3,5.541485445767394
+stage1,412,412,412,0,100.0

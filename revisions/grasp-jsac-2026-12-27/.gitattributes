@@ -1,0 +1,2 @@
+# Preserve frozen byte hashes across Git checkouts on all platforms.
+* -text

@@ -1,0 +1,80 @@
+{
+  "version": "call-scoped-exact-getter-cache-v1",
+  "frozen_before_formal_measurement": true,
+  "controller_samples": 1000,
+  "controller_warmup": 50,
+  "kernel_samples": 10000,
+  "kernel_warmup": 200,
+  "cells": [
+    13,
+    50,
+    100
+  ],
+  "predictors": [
+    "det",
+    "mlp",
+    "lstm"
+  ],
+  "kernel_proposals": [],
+  "serial_execution": true,
+  "percentile": "Empirical nearest rank ceil(0.99*N), per cycle across all specified cells, no inference p-values",
+  "pilot_qualification": "Three diagnostic cycles per case locate repeated-query bottlenecks; not reported formal timings. Sample count and boundary match the prior frozen benchmark; 100-cell scale is prospective, not a policy tuning/test seed.",
+  "host": {
+    "model": "MacBookPro17,1",
+    "CPU": "Apple M1",
+    "physical_cores": 8,
+    "logical_cores": 8,
+    "container": "ns3-oran; Linux aarch64; eight visible CPUs"
+  },
+  "definition": {
+    "purpose": "Actual compiled CMM Filter CPU benchmark, synthetic registered-proposal workload; not a radio outcome experiment",
+    "cells": [
+      13,
+      50,
+      100
+    ],
+    "ues_per_cell": 4,
+    "predictors": [
+      "det",
+      "mlp",
+      "lstm"
+    ],
+    "proposal_note": "Three registered TxPower writer roles; 12-instance stress duplicates proposal instances, not twelve independently implemented xApps.",
+    "kernel_proposals": [
+      3,
+      6,
+      12,
+      24,
+      48,
+      96
+    ],
+    "sample_selection": "Final sample count chosen after technical pilot resource-cost check, then frozen before measurement; no outcome-driven policy tuning.",
+    "warmup_cycles": 50,
+    "repository": "Original SQLite methods on tmpfs, exact call-scoped memoization, cache population/destruction inside full Filter",
+    "includes": "S1 selection and suppression bookkeeping; S2 future-state projection, feature reads, history, inference and score/filter; total includes input-copy, controller dispatch/backstop and formatting",
+    "excludes": "Model initialization, xApp generation, telemetry ingestion, durable logging, radio and E2 transport",
+    "ONNX_threads": "Original default SessionOptions retained; actual process threads/platform recorded",
+    "qualification": "Computation on this host/container under this defined workload, not a deployment end-to-end guarantee or larger-network performance result",
+    "controller_proposals_per_cell": [
+      3
+    ],
+    "proposal_stress": "Unchanged scalar-selector stress retained in the original benchmark; not rerun as new graph evidence."
+  },
+  "limitations": [
+    "Synthetic synchronous telemetry fixture and full-eligibility workload, not radio simulation or network-wide operational scalability.",
+    "One eligible reduction per cell/cycle; four UEs/cell; 3 registered TxPower writers; empty MRO/MLB role batches retain the five-role registry context.",
+    "SQLite data are stored on tmpfs with bounded recent history; accessors/query work are timed, telemetry ingestion/pruning and event consumption are outside Filter timing.",
+    "Original ONNX default sessions retained (observed eight process threads for learned pilots); no single-thread inference claim.",
+    "Model initialization and durable logging/E2/radio excluded; console formatting is included with a null sink.",
+    "Instrumentation overhead is included. Greater than 500 ms at scale is reported as a limitation, not hidden or optimized away.",
+    "Shared developer host without CPU isolation; finite empirical p99 is not a worst-case or end-to-end guarantee.",
+    "100-cell results are compute measurements only, not radio/slice performance or new-xApp deployment validation."
+  ],
+  "frozen_utc": "2026-12-21T19:28:33.772993+00:00",
+  "baseline": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/runtime-benchmark-2026-12-21",
+  "purpose": "Rerun identical full-Filter boundary with exact per-call repository memoization; add prospective 100-cell synthetic compute workload.",
+  "cache": "Lazy exact getter results keyed by full arguments; entries discarded on every Filter return. Population and teardown inside timed Filter; no cross-cycle reuse; no state ingestion moved out of timing.",
+  "profiling": "Query/function clocks disabled in formal measurements. Diagnostic samples are retained separately and not pooled.",
+  "radio_evidence": "Controlled-input parity checks commands, gate scores, branches and bookkeeping at 13/50 cells; radio regression results and the pre-actuation LSTM9403 mismatch are retained separately. Do not claim every radio trajectory is identical or that all historical runs were replayed.",
+  "semantic_assumption": "Serialized ns-3 Filter execution with no queried telemetry mutation during the call; a concurrent deployment would require an equivalent immutable/transactional state snapshot."
+}

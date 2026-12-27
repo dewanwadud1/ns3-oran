@@ -1,0 +1,134 @@
+{
+  "status": "complete-with-pre-action-radio-mismatch",
+  "checks": [
+    {
+      "profile": "full",
+      "seed": 9401,
+      "byte_identical_files": {
+        "kpi.csv": "4b28e9e5bb98823d51e0bd02bb9a8408f78fed0bc8bc29dacf9cfa530fd408a0",
+        "ue-kpi.csv": "0eb00f54b98b76582fea5e12d23cae4bdb42f416f031ea51212697762de0a9ad",
+        "commands.csv": "61c92e2d7b6589222e53d14d09a1b80b78aeda36b707092913a78bb3754296a2",
+        "conflicts.csv": "42a5ec8e7ddae2c7ae90ca7b859d1703e6a6468f7083b8df1cf77f6082449cb3",
+        "stage1.csv": "d9d1ba8d02f2a4baa29fa2c790bd6d7ea36f813cb93af83b485d2b739b81cec0",
+        "gate.csv": "dbff853a3f30b7f091abc4d372369aa1cc829a11bb25501393c080ed059ca9c6"
+      }
+    },
+    {
+      "profile": "mlp",
+      "seed": 9401,
+      "byte_identical_files": {
+        "kpi.csv": "6ca4d71262ea19fefad17d6bd5e32ae5b87b5f79e8fef7d24e8e50e011bcd08e",
+        "ue-kpi.csv": "b8670374d6b795d95653c866e58e2bdce4b106c6660942f6b0978d09a769be27",
+        "commands.csv": "e824f7c9ed8b53a1069bb79593b9a29f5af717d2953da97bc38991d7c644cfb6",
+        "conflicts.csv": "e8fc6aa8e7a44d4719840558c8ac04703196915f7c8d3cf3eae21bfe17d073e7",
+        "stage1.csv": "6a192fd95f54b36532526fb97e0b130cfa8a3f941161085660b49e8b3fd60c20",
+        "gate.csv": "cd37fd5bbf8345a8d3f68820a149880d44a2052a1fdc4961f9cb855bb2eff455"
+      }
+    },
+    {
+      "profile": "lstm",
+      "seed": 9401,
+      "byte_identical_files": {
+        "kpi.csv": "7bbf896631fbce964be10094fd4e452f80622e815581d8bfca0c0c9d84793d93",
+        "ue-kpi.csv": "5d1b2c88408301e8aa1bf35577c366f4d79cd6ada76b1a527162968354bf8823",
+        "commands.csv": "ae223d90df0d322a60d9f52b322c409e0bd662b7cdf68b0d412022855e54c2ee",
+        "conflicts.csv": "7b3aa7898a4476d8394a8702c023fbc979823d835758e47a74947cd14ecf459f",
+        "stage1.csv": "86dd16f61b9440903af6e2bdfb370f0b799709f999650bacc6f20c25df00c5f9",
+        "gate.csv": "cbf5cada00124ddd6d2e59cc2bab6de3582a4a00a926daa422eeed6d306ed4ca"
+      }
+    },
+    {
+      "profile": "full",
+      "seed": 9403,
+      "byte_identical_files": {
+        "kpi.csv": "2a6f13fec53dd23f7860d881069d9e95fde7f29e9fd800440a7c6f03dd71e145",
+        "ue-kpi.csv": "8609744ea61f0fcb5cc023218d68b28ed9c1b5d151b88bc5f15c693a78b6d434",
+        "commands.csv": "6fa77321c7daacf9f065854452e69c85e6cbd643b663b5b9e2458ea70fea0197",
+        "conflicts.csv": "478195ba0f976eb46dbbe1bf988c99060a0b16ed00141b486674d1ff79542d88",
+        "stage1.csv": "d1f9fb3f437dadec2b01123cc1feba89ef47881ea74ee7bdf1653521985d556d",
+        "gate.csv": "4c97b8aee3aa706372e0b39a7dabaea9068a30e3ad55535d61ae60868f35e6f9"
+      }
+    },
+    {
+      "profile": "mlp",
+      "seed": 9403,
+      "byte_identical_files": {
+        "kpi.csv": "9602e316df15e48776a441c421f9c8a0250688888d863f28532cb58daa32b852",
+        "ue-kpi.csv": "647245c81608d5ebb985967061b412b4a594e0ac0bce7d2c8a4315eb557dbf52",
+        "commands.csv": "d8d3ec1321fe9f5c5f3a2d228481dabcc9e2a1f0fc3e829f35680c275af305f1",
+        "conflicts.csv": "478195ba0f976eb46dbbe1bf988c99060a0b16ed00141b486674d1ff79542d88",
+        "stage1.csv": "a6bb77d637218d7fd6299e640ad2264b2c874c8b6388e46e461e9dc16c3beac1",
+        "gate.csv": "e2511f41b2913e1b8cebe188927457267c1478f8cbf9e875d48e4a61fc6f14ee"
+      }
+    },
+    {
+      "profile": "reactive",
+      "seed": 9404,
+      "comparison": {
+        "kpi.csv": true,
+        "ue-kpi.csv": true,
+        "commands.csv": true,
+        "conflicts.csv": true
+      },
+      "byte_identical": true
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 9404,
+      "comparison": {
+        "kpi.csv": true,
+        "ue-kpi.csv": true,
+        "commands.csv": true,
+        "conflicts.csv": true
+      },
+      "byte_identical": true
+    },
+    {
+      "profile": "stage1",
+      "seed": 9404,
+      "comparison": {
+        "kpi.csv": true,
+        "ue-kpi.csv": true,
+        "commands.csv": true,
+        "conflicts.csv": true,
+        "stage1.csv": true
+      },
+      "byte_identical": true
+    },
+    {
+      "profile": "stage2",
+      "seed": 9404,
+      "comparison": {
+        "kpi.csv": true,
+        "ue-kpi.csv": true,
+        "commands.csv": true,
+        "conflicts.csv": true,
+        "gate.csv": true
+      },
+      "byte_identical": true
+    },
+    {
+      "profile": "noes",
+      "seed": 9404,
+      "comparison": {
+        "kpi.csv": true,
+        "ue-kpi.csv": true,
+        "commands.csv": true,
+        "conflicts.csv": true
+      },
+      "byte_identical": true
+    }
+  ],
+  "passed_trajectory_pairs": 10,
+  "attempted_trajectory_pairs": 11,
+  "exception": {
+    "profile": "lstm",
+    "seed": 9403,
+    "first_telemetry_difference_s": 2.5,
+    "first_proposed_command_s": 3.5,
+    "unchanged_reference_repeat_identical": true,
+    "root_cause": "Unresolved; pre-actuation input divergence prevents treating this pair as identical-input controller parity.",
+    "artifact": "lstm-9403-mismatch.json"
+  },
+  "required_controller_parity": "controlled-parity/checks.json must pass on identical inputs; do not claim all radio traces are identical."
+}

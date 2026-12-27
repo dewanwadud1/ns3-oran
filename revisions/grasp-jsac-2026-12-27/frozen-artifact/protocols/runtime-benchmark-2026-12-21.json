@@ -1,0 +1,76 @@
+{
+  "version": "actual-cmm-runtime-v1",
+  "frozen_before_formal_measurement": true,
+  "controller_samples": 1000,
+  "controller_warmup": 50,
+  "kernel_samples": 10000,
+  "kernel_warmup": 200,
+  "cells": [
+    13,
+    50
+  ],
+  "predictors": [
+    "det",
+    "mlp",
+    "lstm"
+  ],
+  "kernel_proposals": [
+    3,
+    6,
+    12,
+    24,
+    48,
+    96
+  ],
+  "serial_execution": true,
+  "percentile": "Empirical nearest rank ceil(0.99*N), per cycle across all specified cells, no inference p-values",
+  "pilot_qualification": "Ten-cycle technical pilots are excluded from reported results. Resource review before freeze selected 1000 controller cycles and kernel-only high-proposal stress because complete SQLite/future-state cycles are expensive. Report finite-sample p99 as descriptive, not a hard deadline guarantee.",
+  "host": {
+    "model": "MacBookPro17,1",
+    "CPU": "Apple M1",
+    "physical_cores": 8,
+    "logical_cores": 8,
+    "container": "ns3-oran; Linux aarch64; eight visible CPUs"
+  },
+  "definition": {
+    "purpose": "Actual compiled CMM Filter CPU benchmark, synthetic registered-proposal workload; not a radio outcome experiment",
+    "cells": [
+      13,
+      50
+    ],
+    "ues_per_cell": 4,
+    "predictors": [
+      "det",
+      "mlp",
+      "lstm"
+    ],
+    "proposal_note": "Three registered TxPower writer roles; 12-instance stress duplicates proposal instances, not twelve independently implemented xApps.",
+    "kernel_proposals": [
+      3,
+      6,
+      12,
+      24,
+      48,
+      96
+    ],
+    "sample_selection": "Final sample count chosen after technical pilot resource-cost check, then frozen before measurement; no outcome-driven policy tuning.",
+    "warmup_cycles": 200,
+    "repository": "Original SQLite accessors; shared in-memory bounded latest telemetry fixture; telemetry ingestion/pruning outside timing",
+    "includes": "S1 selection and suppression bookkeeping; S2 future-state projection, feature reads, history, inference and score/filter; total includes input-copy, controller dispatch/backstop and formatting",
+    "excludes": "Model initialization, xApp generation, telemetry ingestion, durable logging, radio and E2 transport",
+    "ONNX_threads": "Original default SessionOptions retained; actual process threads/platform recorded",
+    "qualification": "Computation on this host/container under this defined workload, not a deployment end-to-end guarantee or larger-network performance result",
+    "controller_proposals_per_cell": [
+      3
+    ],
+    "proposal_stress": "Actual role-agnostic scalar selector only, n=3,6,12,24,48,96 at 13 and 50 partitions; not additional deployed xApps."
+  },
+  "limitations": [
+    "Synthetic synchronous telemetry fixture and full-eligibility workload, not radio simulation or network-wide operational scalability.",
+    "One eligible reduction per cell/cycle; four UEs/cell; 3 registered TxPower writers; empty MRO/MLB role batches retain the five-role registry context.",
+    "SQLite data are stored on tmpfs with bounded recent history; accessors/query work are timed, telemetry ingestion/pruning and event consumption are outside Filter timing.",
+    "Original ONNX default sessions retained (observed eight process threads for learned pilots); no single-thread inference claim.",
+    "Model initialization and durable logging/E2/radio excluded; console formatting is included with a null sink.",
+    "Instrumentation overhead is included. Greater than 500 ms at scale is reported as a limitation, not hidden or optimized away."
+  ]
+}

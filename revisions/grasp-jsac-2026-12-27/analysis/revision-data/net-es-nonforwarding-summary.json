@@ -1,0 +1,30 @@
+{
+  "scope": "Existing ten common seeds; descriptive controller-output audit only.",
+  "command_window": "[10,59.5) s",
+  "formula": "100 * (ES rejected + ES compatibly withheld - equivalent ICIC outputs) / ES reduction requests; average per-seed percentages.",
+  "limitations": "No inference about actuator execution, energy savings lost, causal safety or unnecessary suppression.",
+  "inputs": {
+    "completed110-per-run.csv": "55f2f898a7d505fca087fe8acdb2f7c2e5c85e169cae751a4f166ae5bcd462ec",
+    "equivalent-withholding-per-seed.csv": "ca22f2fa29c1450432b90ba2d8515bbe59e3dee0f5f6bb0d75b598a006ae1fb2"
+  },
+  "summary": [
+    {
+      "profile": "full",
+      "label": "DET",
+      "seeds": 10,
+      "mean_per_seed_net_nonforwarded_pct": 63.53346407235826
+    },
+    {
+      "profile": "mlp",
+      "label": "MLP",
+      "seeds": 10,
+      "mean_per_seed_net_nonforwarded_pct": 92.098160547556
+    },
+    {
+      "profile": "lstm",
+      "label": "LSTM",
+      "seeds": 10,
+      "mean_per_seed_net_nonforwarded_pct": 92.27369851174737
+    }
+  ]
+}

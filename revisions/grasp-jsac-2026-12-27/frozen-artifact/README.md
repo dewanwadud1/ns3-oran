@@ -1,0 +1,11 @@
+# GRASP revision source/model supplement, candidate v1
+
+This local supplement contains the frozen complete ns3-oran module source (including CMake files and licenses), frozen MLP/LSTM ONNX graphs/provenance, the isolated physical-cutoff comparator, priority-selecting entry point, and timing-only benchmark source. Git history, caches and credential-like paths are omitted; simulation sources and weights are retained. No public upload is claimed.
+
+The companion paper folder contains per-run CSV/JSON, intervention audits and plotting/statistical scripts. The timing benchmark protocol records measured boundaries, host and sample counts. Radio simulations use ns-3.42/NR; the measured build uses Linux aarch64, GCC 11.4.0 (-O3/C++20), ONNX Runtime 1.27.0, SQLite 3.37.2 and an Apple M1 host with eight visible CPUs.
+
+Build variants in separate checkouts. Unpack the cleaned module into ns-3.42/contrib/oran and provide the corresponding NR and ONNX dependencies. The original example target is oran-nr-jsac-grasp-simulation. The priority entry point additionally exposes the existing priority selector. The physical-comparator .cc/.h replace the corresponding module files only for that isolated opt-in comparator; its default is disabled. The timing-only .cc/.h plus grasp-benchmark-timing.h provide clock instrumentation with identical default policy behavior, and grasp-runtime-benchmark.cc is the benchmark entry point. Rebuild dependent objects after changing headers; do not mix incompatible class layouts.
+
+Use the included frozen protocols, not inferred defaults. Scenario launcher paths/build scripts reflect the recorded local Docker environment; adapting paths to a clean machine is necessary. A clean external rebuild and public artifact URL have not been verified. This is a prepared source supplement for author review/submission, not a claim of independent replication or existing public distribution.
+
+Model input schemas: MLP [1,8], LSTM [1,4,8]; one scalar base RSRP output with candidate dB change added once. No model was retrained for the revision. Benchmark outputs measure compute for synthetic prepared telemetry, not radio outcomes at 50 cells or hard end-to-end deadlines.

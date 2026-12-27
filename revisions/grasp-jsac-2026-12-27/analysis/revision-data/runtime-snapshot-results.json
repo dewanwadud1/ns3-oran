@@ -1,0 +1,709 @@
+{
+  "status": "complete",
+  "complete_cases": 9,
+  "planned_cases": 9,
+  "protocol": {
+    "version": "call-scoped-exact-getter-cache-v1",
+    "frozen_before_formal_measurement": true,
+    "controller_samples": 1000,
+    "controller_warmup": 50,
+    "kernel_samples": 10000,
+    "kernel_warmup": 200,
+    "cells": [
+      13,
+      50,
+      100
+    ],
+    "predictors": [
+      "det",
+      "mlp",
+      "lstm"
+    ],
+    "kernel_proposals": [],
+    "serial_execution": true,
+    "percentile": "Empirical nearest rank ceil(0.99*N), per cycle across all specified cells, no inference p-values",
+    "pilot_qualification": "Three diagnostic cycles per case locate repeated-query bottlenecks; not reported formal timings. Sample count and boundary match the prior frozen benchmark; 100-cell scale is prospective, not a policy tuning/test seed.",
+    "host": {
+      "model": "MacBookPro17,1",
+      "CPU": "Apple M1",
+      "physical_cores": 8,
+      "logical_cores": 8,
+      "container": "ns3-oran; Linux aarch64; eight visible CPUs"
+    },
+    "definition": {
+      "purpose": "Actual compiled CMM Filter CPU benchmark, synthetic registered-proposal workload; not a radio outcome experiment",
+      "cells": [
+        13,
+        50,
+        100
+      ],
+      "ues_per_cell": 4,
+      "predictors": [
+        "det",
+        "mlp",
+        "lstm"
+      ],
+      "proposal_note": "Three registered TxPower writer roles; 12-instance stress duplicates proposal instances, not twelve independently implemented xApps.",
+      "kernel_proposals": [
+        3,
+        6,
+        12,
+        24,
+        48,
+        96
+      ],
+      "sample_selection": "Final sample count chosen after technical pilot resource-cost check, then frozen before measurement; no outcome-driven policy tuning.",
+      "warmup_cycles": 50,
+      "repository": "Original SQLite methods on tmpfs, exact call-scoped memoization, cache population/destruction inside full Filter",
+      "includes": "S1 selection and suppression bookkeeping; S2 future-state projection, feature reads, history, inference and score/filter; total includes input-copy, controller dispatch/backstop and formatting",
+      "excludes": "Model initialization, xApp generation, telemetry ingestion, durable logging, radio and E2 transport",
+      "ONNX_threads": "Original default SessionOptions retained; actual process threads/platform recorded",
+      "qualification": "Computation on this host/container under this defined workload, not a deployment end-to-end guarantee or larger-network performance result",
+      "controller_proposals_per_cell": [
+        3
+      ],
+      "proposal_stress": "Unchanged scalar-selector stress retained in the original benchmark; not rerun as new graph evidence."
+    },
+    "limitations": [
+      "Synthetic synchronous telemetry fixture and full-eligibility workload, not radio simulation or network-wide operational scalability.",
+      "One eligible reduction per cell/cycle; four UEs/cell; 3 registered TxPower writers; empty MRO/MLB role batches retain the five-role registry context.",
+      "SQLite data are stored on tmpfs with bounded recent history; accessors/query work are timed, telemetry ingestion/pruning and event consumption are outside Filter timing.",
+      "Original ONNX default sessions retained (observed eight process threads for learned pilots); no single-thread inference claim.",
+      "Model initialization and durable logging/E2/radio excluded; console formatting is included with a null sink.",
+      "Instrumentation overhead is included. Greater than 500 ms at scale is reported as a limitation, not hidden or optimized away.",
+      "Shared developer host without CPU isolation; finite empirical p99 is not a worst-case or end-to-end guarantee.",
+      "100-cell results are compute measurements only, not radio/slice performance or new-xApp deployment validation."
+    ],
+    "frozen_utc": "2026-12-21T19:28:33.772993+00:00",
+    "baseline": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/runtime-benchmark-2026-12-21",
+    "purpose": "Rerun identical full-Filter boundary with exact per-call repository memoization; add prospective 100-cell synthetic compute workload.",
+    "cache": "Lazy exact getter results keyed by full arguments; entries discarded on every Filter return. Population and teardown inside timed Filter; no cross-cycle reuse; no state ingestion moved out of timing.",
+    "profiling": "Query/function clocks disabled in formal measurements. Diagnostic samples are retained separately and not pooled.",
+    "radio_evidence": "Controlled-input parity checks commands, gate scores, branches and bookkeeping at 13/50 cells; radio regression results and the pre-actuation LSTM9403 mismatch are retained separately. Do not claim every radio trajectory is identical or that all historical runs were replayed.",
+    "semantic_assumption": "Serialized ns-3 Filter execution with no queried telemetry mutation during the call; a concurrent deployment would require an equivalent immutable/transactional state snapshot."
+  },
+  "records": [
+    {
+      "kind": "controller",
+      "model": "det",
+      "cells": 13,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 26.556623,
+          "p99": 50.666,
+          "min": 21.791,
+          "max": 74.583,
+          "median": 24.375
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 6869.86471,
+          "p99": 8945.25,
+          "min": 6266.916,
+          "max": 34377.333,
+          "median": 6787.7294999999995
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 6912.716376,
+          "p99": 8997.125,
+          "min": 6300.125,
+          "max": 34425.708,
+          "median": 6830.5625
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 0.133155,
+          "p99": 0.625,
+          "min": 0.041,
+          "max": 5.584,
+          "median": 0.084
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "median": 0.0
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "det",
+        "cells": 13,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "1",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 8618
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.01799425
+    },
+    {
+      "kind": "controller",
+      "model": "mlp",
+      "cells": 13,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 27.756816,
+          "p99": 55.167,
+          "min": 22.375,
+          "max": 241.542,
+          "median": 24.75
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 7188.746161,
+          "p99": 10533.583,
+          "min": 6505.334,
+          "max": 60154.875,
+          "median": 6978.23
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 7227.334022,
+          "p99": 10578.041,
+          "min": 6537.417,
+          "max": 60247.083,
+          "median": 7015.646
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 0.18113,
+          "p99": 1.042,
+          "min": 0.041,
+          "max": 11.333,
+          "median": 0.125
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 107.499513,
+          "p99": 187.374,
+          "min": 89.875,
+          "max": 3930.126,
+          "median": 97.3545
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "mlp",
+        "cells": 13,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "8",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 13650
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.021156082
+    },
+    {
+      "kind": "controller",
+      "model": "lstm",
+      "cells": 13,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 28.879489,
+          "p99": 57.709,
+          "min": 23.417,
+          "max": 197.208,
+          "median": 25.959
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 7178.818156,
+          "p99": 9165.334,
+          "min": 6538.916,
+          "max": 38720.25,
+          "median": 7043.041499999999
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 7218.514868,
+          "p99": 9250.75,
+          "min": 6572.542,
+          "max": 38794.417,
+          "median": 7082.7705
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 4893.314991,
+          "p99": 6564.292,
+          "min": 4399.333,
+          "max": 36074.583,
+          "median": 4795.438
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 265.524192,
+          "p99": 411.999,
+          "min": 238.668,
+          "max": 1346.583,
+          "median": 255.41649999999998
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "lstm",
+        "cells": 13,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "8",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 13650
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.0185015
+    },
+    {
+      "kind": "controller",
+      "model": "det",
+      "cells": 50,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 106.873106,
+          "p99": 149.792,
+          "min": 88.916,
+          "max": 355.375,
+          "median": 103.083
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 32023.664578,
+          "p99": 39234.208,
+          "min": 29841.833,
+          "max": 78556.626,
+          "median": 31724.271
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 32184.530337,
+          "p99": 39488.875,
+          "min": 29979.292,
+          "max": 78726.542,
+          "median": 31880.500500000002
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 0.204108,
+          "p99": 0.792,
+          "min": 0.041,
+          "max": 9.209,
+          "median": 0.125
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "median": 0.0
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "det",
+        "cells": 50,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "1",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 33044
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.07897775
+    },
+    {
+      "kind": "controller",
+      "model": "mlp",
+      "cells": 50,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 108.355088,
+          "p99": 162.041,
+          "min": 88.667,
+          "max": 490.042,
+          "median": 103.7295
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 33414.170663,
+          "p99": 44387.0,
+          "min": 30713.499,
+          "max": 86757.792,
+          "median": 32900.0005
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 33555.981072,
+          "p99": 44547.041,
+          "min": 30847.0,
+          "max": 86884.042,
+          "median": 33036.2495
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 0.318382,
+          "p99": 1.125,
+          "min": 0.042,
+          "max": 8.959,
+          "median": 0.208
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 391.710963,
+          "p99": 650.004,
+          "min": 341.083,
+          "max": 1973.208,
+          "median": 381.087
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "mlp",
+        "cells": 50,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "8",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 52500
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.08909408199999999
+    },
+    {
+      "kind": "controller",
+      "model": "lstm",
+      "cells": 50,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 112.949163,
+          "p99": 175.167,
+          "min": 92.375,
+          "max": 804.916,
+          "median": 108.1455
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 33783.992429,
+          "p99": 49217.166,
+          "min": 31207.75,
+          "max": 106643.666,
+          "median": 33117.1875
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 33928.070726,
+          "p99": 49448.709,
+          "min": 31332.542,
+          "max": 106818.375,
+          "median": 33255.083
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 22517.997773,
+          "p99": 29767.583,
+          "min": 20794.458,
+          "max": 75805.917,
+          "median": 22083.417
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 995.148349,
+          "p99": 1414.505,
+          "min": 903.703,
+          "max": 3548.912,
+          "median": 974.6469999999999
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "lstm",
+        "cells": 50,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "8",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 52464
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.098897418
+    },
+    {
+      "kind": "controller",
+      "model": "det",
+      "cells": 100,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 214.796861,
+          "p99": 287.958,
+          "min": 181.125,
+          "max": 1095.417,
+          "median": 211.2505
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 82698.763971,
+          "p99": 95161.583,
+          "min": 77417.083,
+          "max": 167405.084,
+          "median": 82149.2705
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 83011.217364,
+          "p99": 95699.874,
+          "min": 77687.458,
+          "max": 167771.042,
+          "median": 82470.89600000001
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 0.405941,
+          "p99": 3.0,
+          "min": 0.042,
+          "max": 9.125,
+          "median": 0.333
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 0.0,
+          "p99": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "median": 0.0
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "det",
+        "cells": 100,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "1",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 66037
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.19139974799999998
+    },
+    {
+      "kind": "controller",
+      "model": "mlp",
+      "cells": 100,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 232.634369,
+          "p99": 422.292,
+          "min": 184.541,
+          "max": 1219.083,
+          "median": 225.10399999999998
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 87451.410999,
+          "p99": 116093.959,
+          "min": 80763.541,
+          "max": 604712.5,
+          "median": 85586.958
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 87745.725094,
+          "p99": 116396.542,
+          "min": 80998.459,
+          "max": 605554.75,
+          "median": 85878.458
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 0.564962,
+          "p99": 3.584,
+          "min": 0.083,
+          "max": 15.042,
+          "median": 0.417
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 813.039033,
+          "p99": 1446.752,
+          "min": 700.206,
+          "max": 8328.793,
+          "median": 771.8305
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "mlp",
+        "cells": 100,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "8",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 105000
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.232793084
+    },
+    {
+      "kind": "controller",
+      "model": "lstm",
+      "cells": 100,
+      "proposals": 3,
+      "samples": 1000,
+      "warmup": 50,
+      "metrics": {
+        "stage1_us": {
+          "n": 1000,
+          "mean": 239.601822,
+          "p99": 336.791,
+          "min": 202.292,
+          "max": 765.5,
+          "median": 234.208
+        },
+        "stage2_us": {
+          "n": 1000,
+          "mean": 86438.748795,
+          "p99": 99063.959,
+          "min": 79157.917,
+          "max": 139489.833,
+          "median": 86161.5205
+        },
+        "total_us": {
+          "n": 1000,
+          "mean": 86737.940043,
+          "p99": 99387.833,
+          "min": 79425.542,
+          "max": 140178.084,
+          "median": 86460.22899999999
+        },
+        "history_us": {
+          "n": 1000,
+          "mean": 55884.229046,
+          "p99": 63908.917,
+          "min": 50149.584,
+          "max": 91427.208,
+          "median": 55766.875
+        },
+        "inference_us": {
+          "n": 1000,
+          "mean": 2002.80042,
+          "p99": 2554.383,
+          "min": 1838.668,
+          "max": 4884.955,
+          "median": 1971.083
+        }
+      },
+      "metadata": {
+        "kind": "controller",
+        "predictor": "lstm",
+        "cells": 100,
+        "ues_per_cell": 4,
+        "proposals_per_cell": 3,
+        "samples": 1000,
+        "warmup": 50,
+        "compiler": "11.4.0",
+        "cplusplus": 202002,
+        "onnxruntime": "1.27.0",
+        "sqlite": "3.37.2",
+        "hardware_concurrency": 8,
+        "os_threads_after_warmup": "8",
+        "onnx_threading": "original default SessionOptions, no single-thread override",
+        "repository": "original SQLite accessors; cache-ready tmpfs file; bounded latest telemetry",
+        "checksum": 104890
+      },
+      "total_p99_fraction_of_500ms_cycle": 0.198775666
+    }
+  ],
+  "qualification": "Empirical CPU timings for defined synthetic workloads on Apple M1 Linux/Docker; not end-to-end network latency or a guaranteed deadline. Model initialization/telemetry ingestion/durable logging/E2/radio excluded; exact per-call repository memoization, cache population/teardown and future-state projection included."
+}

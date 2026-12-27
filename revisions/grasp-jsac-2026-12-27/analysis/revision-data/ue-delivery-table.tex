@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{\revision{Per-UE delivery statistics.}}
+\label{tab:uedelivery}
+\begingroup\color{blue}\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Policy & Fifth percentile (kbit/s) & Zero delivery (\%) \\
+\midrule
+RT-QACM & 0.786 & 45.37 \\
+QACM-only & 0.800 & 45.70 \\
+Static priority & 0.803 & 45.09 \\
+DET-GRASP & 0.782 & 45.68 \\
+MLP-GRASP & 0.879 & 43.59 \\
+LSTM-GRASP & 0.815 & 43.46 \\
+Stage 1 only & 0.910 & 45.53 \\
+Stage 2 only (DET) & 0.825 & 45.13 \\
+No-ES & 0.891 & 43.82 \\
+ES-priority & 0.891 & 43.96 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}

@@ -1,0 +1,43 @@
+{
+  "source": "/Users/dewanwadud/Desktop/paper-jsac-si/revision-data/completed110-per-run.csv",
+  "sha256": "55f2f898a7d505fca087fe8acdb2f7c2e5c85e169cae751a4f166ae5bcd462ec",
+  "scope": "Existing closed-loop runs only; descriptive contrasts. No new simulation or threshold validation. The physical-threshold profile is excluded.",
+  "contrasts": [
+    {
+      "baseline": "stage1",
+      "target": "full",
+      "n_pairs": 10,
+      "mean_paired_differences": {
+        "coverage_violation_pct": -9.774669774669775,
+        "ru_energy_kj": 655.2880504,
+        "throughput_mbps": -2.16480492929293,
+        "indirect_events": -259.4
+      },
+      "mean_paired_energy_change_pct": 200.13476360185317
+    },
+    {
+      "baseline": "full",
+      "target": "mlp",
+      "n_pairs": 10,
+      "mean_paired_differences": {
+        "coverage_violation_pct": -4.516317016317017,
+        "ru_energy_kj": 561.6717260000001,
+        "throughput_mbps": 0.5465956686868694,
+        "indirect_events": -90.2
+      },
+      "mean_paired_energy_change_pct": 55.22824573966835
+    },
+    {
+      "baseline": "full",
+      "target": "lstm",
+      "n_pairs": 10,
+      "mean_paired_differences": {
+        "coverage_violation_pct": -4.957264957264957,
+        "ru_energy_kj": 564.6473599999999,
+        "throughput_mbps": 0.98415957979798,
+        "indirect_events": -112.3
+      },
+      "mean_paired_energy_change_pct": 56.14379156485577
+    }
+  ]
+}

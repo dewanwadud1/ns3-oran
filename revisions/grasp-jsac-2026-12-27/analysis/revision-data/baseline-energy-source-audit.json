@@ -1,0 +1,39 @@
+{
+  "scope": "Frozen source audit; no model, controller or simulation changes.",
+  "sources": [
+    {
+      "campaign": "large-validation-2026-12-09/production",
+      "archive_sha256": "c9aa0d42b7e1da6909175459535cf93bbc30b8823634dabafd7a6bfb9a4e6677",
+      "files": {
+        "oran-cmm-conflict-triage-nr.cc": "92fec4e4b41ee1f34c5382f78a31b7d4103d7f2bb0de174c58da7cbe871acfc0",
+        "oran-lm-nr-2-nr-energy-saving.cc": "c897d91f6f74851b0bb55e25972d9f5137c4652fd79f71e104442214e2b64927",
+        "oran-nr-ru-energy-model.cc": "516ff110988855cb038afca85a6eeeb6a71caa5feb2cfc126644a062fa37520f",
+        "oran-ru-energy-model.cc": "0bc228dc12ef0b505dd40744550ac23af36c31aedff2167bd4ce69f5b25a4acf"
+      }
+    },
+    {
+      "campaign": "matched-extension-2026-12-17",
+      "archive_sha256": "c9aa0d42b7e1da6909175459535cf93bbc30b8823634dabafd7a6bfb9a4e6677",
+      "files": {
+        "oran-cmm-conflict-triage-nr.cc": "92fec4e4b41ee1f34c5382f78a31b7d4103d7f2bb0de174c58da7cbe871acfc0",
+        "oran-lm-nr-2-nr-energy-saving.cc": "c897d91f6f74851b0bb55e25972d9f5137c4652fd79f71e104442214e2b64927",
+        "oran-nr-ru-energy-model.cc": "516ff110988855cb038afca85a6eeeb6a71caa5feb2cfc126644a062fa37520f",
+        "oran-ru-energy-model.cc": "0bc228dc12ef0b505dd40744550ac23af36c31aedff2167bd4ce69f5b25a4acf"
+      }
+    },
+    {
+      "campaign": "followon-baselines-2026-12-20",
+      "archive_sha256": "c9aa0d42b7e1da6909175459535cf93bbc30b8823634dabafd7a6bfb9a4e6677",
+      "files": {
+        "oran-cmm-conflict-triage-nr.cc": "92fec4e4b41ee1f34c5382f78a31b7d4103d7f2bb0de174c58da7cbe871acfc0",
+        "oran-lm-nr-2-nr-energy-saving.cc": "c897d91f6f74851b0bb55e25972d9f5137c4652fd79f71e104442214e2b64927",
+        "oran-nr-ru-energy-model.cc": "516ff110988855cb038afca85a6eeeb6a71caa5feb2cfc126644a062fa37520f",
+        "oran-ru-energy-model.cc": "0bc228dc12ef0b505dd40744550ac23af36c31aedff2167bd4ce69f5b25a4acf"
+      }
+    }
+  ],
+  "qacm_implementation": "a=clip((worst RSRP - (-95 dBm))/20 dB,0,1); negative deltas multiplied by a and nonnegative deltas by (1-a). QACM-only disables tolerate/defer; RT-QACM uses fixed severity/persistence/scope triage. These are QACM-inspired implementations, not reproduced published constrained optimization or full cost-aware estimator.",
+  "energy_mapping": "The single BWP0 gNB PHY TxPower is fed directly to OranRuPowerModel and repeated within its NumTrx=4 calculation; no division by chain count is performed. Treat totals as values of the specified four-chain surrogate, not calibrated hardware/site power.",
+  "es_target_meaning": "TargetPowerW is per gNB mean modeled electrical power from successive timestamped energy reports; fixed target 60 W. This corresponds to approximately 29.84 dBm under the active model.",
+  "target_equivalent_dbm": 29.839677707694573
+}

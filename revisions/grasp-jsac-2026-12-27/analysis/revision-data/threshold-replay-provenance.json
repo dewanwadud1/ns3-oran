@@ -1,0 +1,227 @@
+{
+  "scope": "Fixed-trajectory one-factor-at-a-time sensitivity, not closed-loop threshold validation. Each predictor uses its own original trajectory. Rates average per-seed fractions over screened Stage 2 candidates, not all ES requests.",
+  "window": "[10,59.5) s",
+  "baseline": {
+    "tau": 0.65,
+    "G_db": 10,
+    "Tr_dbm": -95,
+    "C_mbps": 50
+  },
+  "validation": {
+    "baseline_decisions_verified": 18130
+  },
+  "rounding_ambiguous_decisions": 0,
+  "empty_future_branch": "Preserve original branch; assigned predicted RSRP changes to Tr+G, keeping p_rsrp=0.",
+  "inputs": [
+    {
+      "profile": "full",
+      "seed": 501,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/full-seed501/gate.csv",
+      "sha256": "bccde9dc24d5ce94cb6119491be35baece584cbe27a311803689d5ea17878f37",
+      "n": 559
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/full-seed503/gate.csv",
+      "sha256": "85b7ca3eff3c923c9a72cfb74238d6dba028b64d5cc2e56fcbc77ab6537521b2",
+      "n": 573
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/full-seed504/gate.csv",
+      "sha256": "28debda468278701534011741130a2dd1fc90d698f379018c5517e4737f2e15e",
+      "n": 580
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/full-seed505/gate.csv",
+      "sha256": "3983e75c8fd3a12f4b33ee0c19f5ef4b5044c74b1648121867090cbe054e1529",
+      "n": 558
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/full-seed506/gate.csv",
+      "sha256": "328551877e0d2d82b7a97b56c6733fdb6efd9e8ece8b1c1114d395df78be6de7",
+      "n": 548
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/full-seed507/gate.csv",
+      "sha256": "626839af148c530d74e50aaf0166d77fd46523d3c2ef8ee6a646935a61ac2142",
+      "n": 585
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/full-seed508/gate.csv",
+      "sha256": "d2c3e6568fe167c425ca734f292314100ac6c8aea6f3d1412d645fcf3f527fdd",
+      "n": 574
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/full-seed509/gate.csv",
+      "sha256": "c1e7f621ef87c38acea364e914f11e6fbdd4012ffa9327fb649595a7a0f0b4df",
+      "n": 583
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/full-seed510/gate.csv",
+      "sha256": "acf1839d2ba37143f88908bd14a86e063722b6d7d4442006f3ccb8a4a05e9703",
+      "n": 556
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/full-seed511/gate.csv",
+      "sha256": "c83581f6208f0e8962ed875e89e9d8ffcfcc03b1325a848600a5db1a883e321b",
+      "n": 580
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/mlp-seed501/gate.csv",
+      "sha256": "b6afe60d3c526cd9ecd9f2f0252068cb6b1525397386f65f5252d46507701bc5",
+      "n": 643
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/mlp-seed503/gate.csv",
+      "sha256": "5fc6ba1a8ae7eb6f906ff552b84372d9eb8b22ebf7c023cc1b036eaf0bb9f3f2",
+      "n": 645
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/mlp-seed504/gate.csv",
+      "sha256": "60232c10efb4e8ff44ce531a7334c5fced7e2c59ef823c9741f7a563ed48a8ef",
+      "n": 649
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/mlp-seed505/gate.csv",
+      "sha256": "ac77d0b6e7350dbaf4074095a73386e0b45f127934f136496f4965fcd212b25a",
+      "n": 611
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/mlp-seed506/gate.csv",
+      "sha256": "0742f71b60a65d779ad2ee2f9d9132f54371c4ec422231a72f250f0b6b82995f",
+      "n": 640
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/mlp-seed507/gate.csv",
+      "sha256": "469fce2569a12547faa4d0a1a6c943c8894aff6b84ba1fa6ffe2987727b8a06f",
+      "n": 627
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/mlp-seed508/gate.csv",
+      "sha256": "29cc0fa309b2266a89be856635531935ab25eaee8b8cb8041957c2bd66dde9d2",
+      "n": 604
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/mlp-seed509/gate.csv",
+      "sha256": "53402ac01babb5226d4a911b6168b8275c986d5d673eef2bb0c8b27629ca02cb",
+      "n": 585
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/mlp-seed510/gate.csv",
+      "sha256": "0b167712b4edef217f76e9f576ff015b9a6e34e1196c85be7c03336359c04569",
+      "n": 610
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/mlp-seed511/gate.csv",
+      "sha256": "a69d7baf1d2d127758dcfec5449f9360547934484bbf24a4134e6bbb7f08bc5d",
+      "n": 630
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/lstm-seed501/gate.csv",
+      "sha256": "b817b0ddaaa30dd1f66b5451972799f70843693992a1c13632f852a962ae5d66",
+      "n": 628
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/lstm-seed503/gate.csv",
+      "sha256": "cf02adcbe3ee9d883bb546e84d0c78f57e391d9bc14735854f0eb29d3d14e8f0",
+      "n": 623
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/lstm-seed504/gate.csv",
+      "sha256": "7179c5e3e74fedfb6864cb5f0db4bfc648348aa40f8ca56e70db8afd76fd118e",
+      "n": 607
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/lstm-seed505/gate.csv",
+      "sha256": "d4fa0f6d7fbde02799636849b358a90f2f46e956b620e762551029a4dc315898",
+      "n": 593
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/lstm-seed506/gate.csv",
+      "sha256": "f6d1e490b95ae4eb0b27cbd69aee760743abe5764110e1e1ba8847d7a17db674",
+      "n": 612
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/lstm-seed507/gate.csv",
+      "sha256": "0d7c49b8e0fae448e494bafa0b3e0ad0c86498e3e59c68a721085a6844e46232",
+      "n": 631
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/lstm-seed508/gate.csv",
+      "sha256": "b2de44c2157dfbd0029c93fc402733bd21f500a56972981535d9394e08aed26a",
+      "n": 624
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/lstm-seed509/gate.csv",
+      "sha256": "36258db9cfb82bdc796f126f1244a328503e36bd37f6613b6d9d24273b2ed918",
+      "n": 629
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/lstm-seed510/gate.csv",
+      "sha256": "de878fe0f94e275020b093899e8e6bdb6e7d62d45d7f1f3ebca216d2005b87e5",
+      "n": 632
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "path": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/lstm-seed511/gate.csv",
+      "sha256": "534bebc69b95caba5118d5dee2f2296a018e7d1378971652779d8e4fe5ca7f03",
+      "n": 611
+    }
+  ]
+}

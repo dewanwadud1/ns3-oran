@@ -1,0 +1,57 @@
+{
+  "config": {
+    "allowed_txpower_deltas_db": [
+      -1.0,
+      0.0,
+      1.0
+    ],
+    "common_end_s": 34.5,
+    "common_start_s": 2.5,
+    "dataset_dir": "/Users/dewanwadud/oran-proactive-conflict-mitigation/data/kpi-harvest-nr",
+    "decision_period_s": 0.5,
+    "empty_cell_rsrp_dbm": -96.0,
+    "history_steps": 4,
+    "modes": [
+      "baseline",
+      "reactive"
+    ],
+    "onnx_max_abs_error_db": 0.001,
+    "output_dir": "/tmp/oran-ml-final-artifacts-v2",
+    "radio_report_period_s": 1.0,
+    "radio_report_phase_s": 0.0,
+    "radio_snapshot_rule": "latest_strictly_before_decision",
+    "random_seed": 20260727,
+    "schema_version": "rsrp-response-v3-physics-guided",
+    "target_horizon_s": 0.5,
+    "test_seeds": [
+      1,
+      7
+    ],
+    "test_unlock_phrase": "I_ACKNOWLEDGE_THE_TEST_SET_IS_OPENED_ONCE",
+    "train_seeds": [
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "validation_seeds": [
+      2
+    ]
+  },
+  "dataset_fingerprint": "51ca5438840840d1e86685a163a549a96c93607787cfe5ffffc8c6474951c34f",
+  "artifacts": {
+    "common_test_predictions.csv": "9b8becd5df42606fe0e5178e5d64c61188c598d9c3a62989dc0276f03ed58b47",
+    "final_metrics.json": "6f040f377df63a3820f2153d63a79063758501a3d4b026f1963b959fffdd8b0d",
+    "gradient_boosting.pkl": "a470c3b0fc82554a33b48cbf2085754d51bba6c044862855d94656b73cf709ff",
+    "hybrid_rf.pkl": "3e1a4d487e104a633985c1d6c902cd0546ab351b57b9fb78eff4dd1623e235eb",
+    "kpi_response_rsrp_lstm_base.onnx": "569609973a94f3c0b6a133bdfb708f68ae480eee3da27f2a99bdf771c52746c5",
+    "kpi_response_rsrp_mlp_base.onnx": "b6d136eaa3733816093ab9295f60a18c9215608bf2b89023f489846a47719658",
+    "lstm_base.pkl": "cc2debb89b119ed6d84708350b18811aca0a88e797e48d3d388bf3038916313a",
+    "mlp_base.pkl": "eb675cee5e86552945794b07c6f50ece94c9b7eed374955b9809d93ac41930c5",
+    "onnx_parity_inputs_and_expected.npz": "14b81e3dfac44b07949e166a1c45831be2856ac4ee8eec29201e684befa0fd6d",
+    "random_forest.pkl": "863591596eec3280a84f1dd112cb2b3c698c7628336d85ffdd48d47686d721a1",
+    "transformer.pkl": "3cac4591725b045914ddd0946cf148e5e23c89832debeec30e541bbb23c8cc85",
+    "xgboost.pkl": "5de37778f9a07f3778b68be731d19c57ca1ab35bc959135abd5dfbd3e9a19618"
+  }
+}

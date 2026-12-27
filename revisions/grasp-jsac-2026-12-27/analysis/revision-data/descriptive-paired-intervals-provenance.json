@@ -1,0 +1,7 @@
+{
+  "source_sha256": "55f2f898a7d505fca087fe8acdb2f7c2e5c85e169cae751a4f166ae5bcd462ec",
+  "independent_seed_units": 10,
+  "t95_df9": 2.2621571627409915,
+  "percentage_definition": "Mean of per-seed ratios, not percentage change in overall means.",
+  "scope": "Descriptive only; reused inspected seeds, no confirmatory or stopping-adjusted claim."
+}

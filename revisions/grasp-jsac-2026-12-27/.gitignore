@@ -1,0 +1,6 @@
+!*.diff
+!*.patch
+__pycache__/
+*.pyc
+analysis/fig/*
+!analysis/fig/.gitkeep

@@ -1,0 +1,2477 @@
+{
+  "scope": "Existing runs; descriptive, no independent validation or new simulation. No unreported physical-threshold profile.",
+  "window_outcomes": "(10,59.5] s; byte and energy endpoints 10 and 59.5 s",
+  "window_commands": "[10,59.5) s",
+  "p05_definition": "Linear interpolation at index (52-1)*0.05 of 52 UE endpoint throughputs, calculated separately per run and averaged over ten seeds. Not a geographically fixed edge-user set.",
+  "zero_delivery_definition": "Fraction of UE/0.5-s intervals with no new received bytes, denominator 52*99 per run. Includes idle traffic intervals; not radio outage or packet loss.",
+  "withholding_definition": "ES reduction COMPATIBLE_WITHHELD, joined to selected representative and CMM_OUTPUT at same cell/time. Exact effective target match (<1e-6 dB); controller output only, not confirmed actuator execution.",
+  "energy_check_n_runs": 100,
+  "energy_counter_trace_difference_range_pct": [
+    -1.6738918575561312,
+    -0.03254759716763145
+  ],
+  "source": "/Users/dewanwadud/Desktop/paper-jsac-si/revision-data/completed110-per-run.csv",
+  "source_sha256": "55f2f898a7d505fca087fe8acdb2f7c2e5c85e169cae751a4f166ae5bcd462ec",
+  "inputs": [
+    {
+      "profile": "reactive",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed501-attempt1/manifest.json",
+      "sha256": "8d08d853401ef466b911b752131cd1e0e017aba96c7b76069e524f9bc9f97339"
+    },
+    {
+      "profile": "reactive",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed501-attempt1/reactive-seed501/ue-kpi.csv",
+      "sha256": "1dc833edef284ab0b75559e11485e082306a162312c7b7abd6330edf070d1ba6"
+    },
+    {
+      "profile": "reactive",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed501-attempt1/reactive-seed501/kpi.csv",
+      "sha256": "0e1cea8840df40cf54becf390d9ec85f65b4cafd1338f0953f9cc813f588a7cb"
+    },
+    {
+      "profile": "reactive",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed503-attempt1/manifest.json",
+      "sha256": "54e8455ae77cdb11ea08c33fd18077991a4c935d9459754ecce2624b39c56499"
+    },
+    {
+      "profile": "reactive",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed503-attempt1/reactive-seed503/ue-kpi.csv",
+      "sha256": "ed450f0102b1eb92fd92d4df6a8fa6c51613e8ced1e6b349c8f95df36e55fa97"
+    },
+    {
+      "profile": "reactive",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed503-attempt1/reactive-seed503/kpi.csv",
+      "sha256": "8f325a75302bc36d9e44910f227a8da7c98b641ad6bb2d2ffe330a4ba0b39048"
+    },
+    {
+      "profile": "reactive",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed504-attempt1/manifest.json",
+      "sha256": "eb5193878e0c64fb73ac7d7cd7e2661c93335b16076b4e909629ac7994fc3e27"
+    },
+    {
+      "profile": "reactive",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed504-attempt1/reactive-seed504/ue-kpi.csv",
+      "sha256": "4d3e11c96b2d0442f403ed769c2fd2a317fddd83b3694c5ce149a729a9378e90"
+    },
+    {
+      "profile": "reactive",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed504-attempt1/reactive-seed504/kpi.csv",
+      "sha256": "18659db0cc80a7a1d005bee625eb3593fa731e3c59fbb781ef21e22d2319a21a"
+    },
+    {
+      "profile": "reactive",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed505-attempt1/manifest.json",
+      "sha256": "584f203502c7171842dd5a4d3b97471c0ebdd4d4cd0bbb928fdfa63441e56768"
+    },
+    {
+      "profile": "reactive",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed505-attempt1/reactive-seed505/ue-kpi.csv",
+      "sha256": "b9743cbe7cc5996581f80cc58c9b2854f5c670811bc6c53e5188a745d5c0111b"
+    },
+    {
+      "profile": "reactive",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed505-attempt1/reactive-seed505/kpi.csv",
+      "sha256": "a745754fa87dd67caaf69d85fb3761f7490ec2d38b061fc54e15c006ebdda7ec"
+    },
+    {
+      "profile": "reactive",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed506-attempt1/manifest.json",
+      "sha256": "8b21c426609565e055f72b66356df00934446511539af0910aa505353d78486c"
+    },
+    {
+      "profile": "reactive",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed506-attempt1/reactive-seed506/ue-kpi.csv",
+      "sha256": "5820ac66be6e9ebd11f49fb4b56c0d36c3a79716913f06d4d0ee3b6ec9681fea"
+    },
+    {
+      "profile": "reactive",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed506-attempt1/reactive-seed506/kpi.csv",
+      "sha256": "ae5cecc06d5deb80abbf10d18bf5b7b7187ddb08d7ab7947728db0f2c554b576"
+    },
+    {
+      "profile": "reactive",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed507-attempt1/manifest.json",
+      "sha256": "c53a90d20651050e52858508a3775f67e989c1cb0b8ccd799f92dd6df74ad651"
+    },
+    {
+      "profile": "reactive",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed507-attempt1/reactive-seed507/ue-kpi.csv",
+      "sha256": "c19cefa1975b6ada820cb96432693f6d3417c3234556f31a18f3f90d1caf69a8"
+    },
+    {
+      "profile": "reactive",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed507-attempt1/reactive-seed507/kpi.csv",
+      "sha256": "b6537839ed6af5ba0e20fb240187f88f2088f9ffbedd6e27426dd791e757ac38"
+    },
+    {
+      "profile": "reactive",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed508-attempt1/manifest.json",
+      "sha256": "5e729c36479dd9f47b3d38455c86e27dbe244151e113cad9fcc63ede4049857e"
+    },
+    {
+      "profile": "reactive",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed508-attempt1/reactive-seed508/ue-kpi.csv",
+      "sha256": "866d8a2a7f1629a703878bd484705653467a55f6796cb679a3a9f27695009b4a"
+    },
+    {
+      "profile": "reactive",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed508-attempt1/reactive-seed508/kpi.csv",
+      "sha256": "c2b0daf26ad8360ea3065775fb676d794243f2fd1ec4eddac3c33d13123350f6"
+    },
+    {
+      "profile": "reactive",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed509-attempt1/manifest.json",
+      "sha256": "a51b4ca9393224da02e44896db59a38affefcb90ae2391c33011d434adac9ec2"
+    },
+    {
+      "profile": "reactive",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed509-attempt1/reactive-seed509/ue-kpi.csv",
+      "sha256": "6fba3e52d0f2fbb0040838beb39aa5ef15b5f4b081189cb6e3e390129d54f267"
+    },
+    {
+      "profile": "reactive",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed509-attempt1/reactive-seed509/kpi.csv",
+      "sha256": "6f665eec1c83cb274b0fc3a155d99e79de301b79af087f9588a69f7717530d42"
+    },
+    {
+      "profile": "reactive",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed510-attempt1/manifest.json",
+      "sha256": "b8794d1a3b81820ebc3955682092d3036e5b0d7d016ae7c608625a4bcae3b5e8"
+    },
+    {
+      "profile": "reactive",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed510-attempt1/reactive-seed510/ue-kpi.csv",
+      "sha256": "1f3f0d8d92dd10f890ca7b8e0286d98e7bc9ddb693ac76ac2a43ba61698f0095"
+    },
+    {
+      "profile": "reactive",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed510-attempt1/reactive-seed510/kpi.csv",
+      "sha256": "5d27aa5b9bce2041d03a2a18249776f02a4e1f7927d6bf3d46c67d2249d70f80"
+    },
+    {
+      "profile": "reactive",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed511-attempt1/manifest.json",
+      "sha256": "84e59aede7deadfb5798121741fc61369e944f183b37a830fc9a40eafdb767e8"
+    },
+    {
+      "profile": "reactive",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed511-attempt1/reactive-seed511/ue-kpi.csv",
+      "sha256": "9e9d5f57f789b53d8be3a788910faa3b8cdd926db76f61dc6c4cefcdf056997a"
+    },
+    {
+      "profile": "reactive",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/reactive-seed511-attempt1/reactive-seed511/kpi.csv",
+      "sha256": "018a61a94dba81fe9a335435a0f88314d9eb60985a739c2d9f5d3fad7f0f0b17"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed501-attempt1/manifest.json",
+      "sha256": "a33d0725c9531ab27717d6ca4b9d10edc3c10dbc7bf7b3ce8cc47af0763a7ec5"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed501-attempt1/qacm-only-seed501/ue-kpi.csv",
+      "sha256": "9ca135f69ea5d6f366a36355c4480c6fa38bda08126b68964ddff7f338579bce"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed501-attempt1/qacm-only-seed501/kpi.csv",
+      "sha256": "403615473fc18b1f1f6bfb165f90776dfb84799955d17ff71117827165c19b3e"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed503-attempt1/manifest.json",
+      "sha256": "79f212a4322d560afce0780cc288e2cad5e14f2b31fe115c2f7f5d53e242a820"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed503-attempt1/qacm-only-seed503/ue-kpi.csv",
+      "sha256": "50fff6848021782b56294b1a2aa99d7edbf6e75b723529a20ceb9a2c6151d8c8"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed503-attempt1/qacm-only-seed503/kpi.csv",
+      "sha256": "43a38dfb54fd8d17ed7536186c24fb7820f8cc90c6079ba503c501485f9f85b5"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed504-attempt1/manifest.json",
+      "sha256": "caf58b23d49c6f6c964dee44fe304799363c8703107482e7eef242bdb50a71b2"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed504-attempt1/qacm-only-seed504/ue-kpi.csv",
+      "sha256": "85cfd44b637dded1892b8cfaae8dfbade42e46d460d9c941a69204cf4fc87376"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed504-attempt1/qacm-only-seed504/kpi.csv",
+      "sha256": "3233472400ef604664ae8648bb96d36d2dc32289b75822f97385e4d6a2771ded"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed505-attempt1/manifest.json",
+      "sha256": "f537e5ce83f9ac04478360a11120850f472d92bba10722f6de749e82cd4226d1"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed505-attempt1/qacm-only-seed505/ue-kpi.csv",
+      "sha256": "fbb55e15f0317e00a0e56de619e282572dd9cd23c3e9569fbaa28a46ce037d3a"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed505-attempt1/qacm-only-seed505/kpi.csv",
+      "sha256": "c691359a8cbc50f403984fe669c7e82486983b21f9c40b85804c88573387a481"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed506-attempt1/manifest.json",
+      "sha256": "517d4f63e1390d9d5743a5460f7a1dbccde4f8a663a42b68a1fad8d1d31e7297"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed506-attempt1/qacm-only-seed506/ue-kpi.csv",
+      "sha256": "cf65b416a05e63fdaf94dce40eb75451b5248742d8da0a2eb7f8050e0e26d6fb"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed506-attempt1/qacm-only-seed506/kpi.csv",
+      "sha256": "5973f7e084f32bee27f693502dc8649821659191a78b1be56b05a8ea1959e6d9"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed507-attempt1/manifest.json",
+      "sha256": "2a74cc785db43cfeee17a71b7bcaccb01e783b4a63f00432a67b9c2d1473440e"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed507-attempt1/qacm-only-seed507/ue-kpi.csv",
+      "sha256": "65ea4edc113862fbb7b009151187208f9043f01772f84aa43d6d8457a61ca4dc"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed507-attempt1/qacm-only-seed507/kpi.csv",
+      "sha256": "3716be16566fe9f9e28ac6ddaae9076a76163403c25f4a28f43b9728a36e31c2"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed508-attempt1/manifest.json",
+      "sha256": "44dc63c2d3ff69daaf478917aa6afd65131c00f932426bf47caec6f8ba7dee32"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed508-attempt1/qacm-only-seed508/ue-kpi.csv",
+      "sha256": "f1f83c3e77b17bb022debc74291b363ba295c20cfa6e9ecac0b106f6c5c6e17f"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed508-attempt1/qacm-only-seed508/kpi.csv",
+      "sha256": "637be7e628a5e585a96340e231f6916cc6ef1ad5aa6645dd8ff3f491f0a19add"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed509-attempt1/manifest.json",
+      "sha256": "e2d279ab0047a2ef1a42c76e812008abb622427cc3d08a1c30c698a5c0a59663"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed509-attempt1/qacm-only-seed509/ue-kpi.csv",
+      "sha256": "c3049d5136526657f9423f8ae8ddce91efc49d3fd3ad497216b3cfe5171a1e3b"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed509-attempt1/qacm-only-seed509/kpi.csv",
+      "sha256": "9a8033477545e986f53bd2ffb30050d4bbbdc5ff341994abc9885b4ec3e121e8"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed510-attempt1/manifest.json",
+      "sha256": "bb39d5ab5d6a5e095d0f8c5f4ac792f4fa1a4fb554128023ff23157b09764fe1"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed510-attempt1/qacm-only-seed510/ue-kpi.csv",
+      "sha256": "51ad9b00d30afba583ef3cf4a6119748ce17fdeb79523283001a6823eb9e7008"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed510-attempt1/qacm-only-seed510/kpi.csv",
+      "sha256": "35441f45a71f4610a43a84325a91577087165247351de5097c6af9e66634450a"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed511-attempt1/manifest.json",
+      "sha256": "1f519233d7bcd9f3957874ac1f813e14f2f4c03230d5599abd07178c53ae5964"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed511-attempt1/qacm-only-seed511/ue-kpi.csv",
+      "sha256": "fdff1f3c0c12e34fa757bb5770e5cce714e6b0e6e4c7ab2b32797f673cc53095"
+    },
+    {
+      "profile": "qacm-only",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/qacm-only-seed511-attempt1/qacm-only-seed511/kpi.csv",
+      "sha256": "869cb2b0504db10647d003cb709e19848922095fdb431264f085d9ebdcb513f7"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed501-attempt1/manifest.json",
+      "sha256": "867f7cff5582bc546ecc093308b77aa43ab13cc74a8e17ac7cf62d83dd772ffe"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed501-attempt1/static-priority-seed501/ue-kpi.csv",
+      "sha256": "72e13fcf2e48aa2f6824fb3877c4d464c01094585a629fc3e9bbe29ce01a1f2b"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed501-attempt1/static-priority-seed501/kpi.csv",
+      "sha256": "2542850da06964c6310ea66fd084a0472df6e3140054d655fd2950e36ea2a015"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed503-attempt1/manifest.json",
+      "sha256": "26fd9458696a74399fec4633f701c8390283f6263ddfb98000cddf131ead4b94"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed503-attempt1/static-priority-seed503/ue-kpi.csv",
+      "sha256": "2af5c23a9d8098356e0258a62a0ea8cc5164cfa672fec8da206c1392eef68380"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed503-attempt1/static-priority-seed503/kpi.csv",
+      "sha256": "2d674b280003ae40136ed21fa06b8284a20a34eff0b84abedc062590ab33fbd9"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed504-attempt1/manifest.json",
+      "sha256": "74ad17fab012503c30b84ed48e92c167413fc402c71963b03b606ad1d8324e99"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed504-attempt1/static-priority-seed504/ue-kpi.csv",
+      "sha256": "a7777c2242bb7fa0a25f36470b8424b59966886513c8053ff3bc5c65dca74e6d"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed504-attempt1/static-priority-seed504/kpi.csv",
+      "sha256": "3feb20d63eb2cef200db1f5a0005012dee724b70039b52b6263b5f7bfae3ab23"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed505-attempt1/manifest.json",
+      "sha256": "87892c5b54ad0f4eabc5ddb25bed9da80fe44b1311cbfc71ccab08ab012ef8fa"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed505-attempt1/static-priority-seed505/ue-kpi.csv",
+      "sha256": "52e1b16490441b748d06f36a4a1f68f6f13db1ed418587f21275e1c080db5150"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed505-attempt1/static-priority-seed505/kpi.csv",
+      "sha256": "42e7e3152ef5e21c503f899c92edd6aaf7d06aa343b32d6cfd7c6c4723643bdc"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed506-attempt1/manifest.json",
+      "sha256": "3c3307d0e1fbf498c28037685d4d174cfe9663e468e757c8ff3a8aae2d292c5f"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed506-attempt1/static-priority-seed506/ue-kpi.csv",
+      "sha256": "18920d4f81502aaa2f266de17cc8e350dd9000bb65b95ff1b310716af311f96e"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed506-attempt1/static-priority-seed506/kpi.csv",
+      "sha256": "380967d3b7ba853dde07be290d608d6ad19dd7c1ca92711b5a94dcf12cc66ffa"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed507-attempt1/manifest.json",
+      "sha256": "4db976fca0a2c5ba664ceb3903a5fd3eef72e6dbbd1e3cf239be80688d3b1b3f"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed507-attempt1/static-priority-seed507/ue-kpi.csv",
+      "sha256": "c19cefa1975b6ada820cb96432693f6d3417c3234556f31a18f3f90d1caf69a8"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed507-attempt1/static-priority-seed507/kpi.csv",
+      "sha256": "b6537839ed6af5ba0e20fb240187f88f2088f9ffbedd6e27426dd791e757ac38"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed508-attempt1/manifest.json",
+      "sha256": "6d3b1f2340545557cfcbb9f113e99bf1b13ef9a365ba3e28c14465e0f6980cf3"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed508-attempt1/static-priority-seed508/ue-kpi.csv",
+      "sha256": "9f4d0722e2ff8a57bbb579b84867be257457f5ffe063115301cdd70803ba7e6e"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed508-attempt1/static-priority-seed508/kpi.csv",
+      "sha256": "b42b6434575924161ffd4401d4cf49528e6b1a7a665c153058a9608392b77b1f"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed509-attempt1/manifest.json",
+      "sha256": "6ab6cfb20609e47f232debcdd29d0e4927d775c21c5985e87d0708ff24ca8205"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed509-attempt1/static-priority-seed509/ue-kpi.csv",
+      "sha256": "e097ac015dd76e306c5d0943e7796677d5133d6f58155006819d2e80fa14cc1b"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed509-attempt1/static-priority-seed509/kpi.csv",
+      "sha256": "4766b64934b3c3461bd7d45382dda58df1415063707ec7cff938dbbe22556b65"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed510-attempt1/manifest.json",
+      "sha256": "ffe0e4e5e8b6716a23f760715fcff547c91bb7fdbf5d612c39c9db34db9bf3bd"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed510-attempt1/static-priority-seed510/ue-kpi.csv",
+      "sha256": "2f0bb461763ff0b311a23c2b3f629851a4270bcc030a94903aa3577b3fc2658b"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed510-attempt1/static-priority-seed510/kpi.csv",
+      "sha256": "0733717b47dfdee403110b2c7cbe7f5c5faeb4c17b77de5f9536cfe3ab080e3f"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed511-attempt1/manifest.json",
+      "sha256": "f5154d7bfa86da19e39b89420f7bbc8550df24f1e61ec1f1e8a19f03c6f0b048"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed511-attempt1/static-priority-seed511/ue-kpi.csv",
+      "sha256": "fcb89821c2b7afab658494972a7c91401abf93cd28c7cd1cf8aeea2627392a07"
+    },
+    {
+      "profile": "static-priority",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/static-priority-seed511-attempt1/static-priority-seed511/kpi.csv",
+      "sha256": "9a89496eb2f48430adedadfc751b8f561fa05535f5ccb8d23bc15246d70af778"
+    },
+    {
+      "profile": "full",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/manifest.json",
+      "sha256": "dc164f667c5dd33e03e20fa46c1d0693a99f2878187cbc4f74a761976820076e"
+    },
+    {
+      "profile": "full",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/full-seed501/ue-kpi.csv",
+      "sha256": "7de17bc978d5b84e13a536bf91b49266f1891e43052a33ad2e907516a67cb69d"
+    },
+    {
+      "profile": "full",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/full-seed501/kpi.csv",
+      "sha256": "13c7560ce37046db24e29661f167341b146e1d84d2ca7004e95b855c546cc7f2"
+    },
+    {
+      "profile": "full",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/full-seed501/stage1.csv",
+      "sha256": "5448c168569bc5476726f2811d9110605b46965ef9ad09e09ef901e3df8a75a0"
+    },
+    {
+      "profile": "full",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/full-seed501/gate.csv",
+      "sha256": "bccde9dc24d5ce94cb6119491be35baece584cbe27a311803689d5ea17878f37"
+    },
+    {
+      "profile": "full",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed501-attempt1/full-seed501/commands.csv",
+      "sha256": "9f9a84146ccf7d17fde69a6fa233f1f434589109510969c2227da1188ff34555"
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/manifest.json",
+      "sha256": "39352c2d35eded631cd79bd14505fbeed49e683bc21abae4274931eee1cb36ed"
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/full-seed503/ue-kpi.csv",
+      "sha256": "d3ddedcf1c050b3c7b41fd741ae26300c2a97428267e70c0be0758a46890ea93"
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/full-seed503/kpi.csv",
+      "sha256": "1be973d3a96a6391501930867ba3c4764727db31c35bf88e3d1bd3bcf8d30371"
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/full-seed503/stage1.csv",
+      "sha256": "69b348a058e4a176f00ea7fcf9861ff33204fb851dd44febc6e7ba653d7e749a"
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/full-seed503/gate.csv",
+      "sha256": "85b7ca3eff3c923c9a72cfb74238d6dba028b64d5cc2e56fcbc77ab6537521b2"
+    },
+    {
+      "profile": "full",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed503-attempt1/full-seed503/commands.csv",
+      "sha256": "4abffed40b9352ec8eb7d68cbfc0b2fa3f00c6613e2a38c07a04da3b5644681f"
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/manifest.json",
+      "sha256": "e829a2237c33b547bceac331e83fb0baddccbb44b0fb7d4676f23818d62eab0e"
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/full-seed504/ue-kpi.csv",
+      "sha256": "37934015e9397a59bf72e28145fc03d8a2413cf9496e506e8a4598d9bf04d0ca"
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/full-seed504/kpi.csv",
+      "sha256": "a2191f53516cf4c14cef6c408d56fde70732275b9bcaf54cd1739eca8a637ea0"
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/full-seed504/stage1.csv",
+      "sha256": "e1f1cd2fbea39dba4c37ed870958e38eb8a2d1da565e7ee4d3b6d1474bfa455f"
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/full-seed504/gate.csv",
+      "sha256": "28debda468278701534011741130a2dd1fc90d698f379018c5517e4737f2e15e"
+    },
+    {
+      "profile": "full",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed504-attempt1/full-seed504/commands.csv",
+      "sha256": "0f27ad79da19458fd3dd7a59af5656a45765748604d126539c07ee1e6d1d1f6a"
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/manifest.json",
+      "sha256": "944d31933898d82b8dd0da6a3fc7fb118cfdea5aba94aa0426bd5226de43746c"
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/full-seed505/ue-kpi.csv",
+      "sha256": "54af1f98bf0685756b0c53119ccba87f2851535df3f70f3d198aa46e24ec3330"
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/full-seed505/kpi.csv",
+      "sha256": "3ecae23ca49891ec55f78f40e421e961837c3c694e2513c37b12fd4d79ce8710"
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/full-seed505/stage1.csv",
+      "sha256": "a1e4b2a8273c98a616e40059869d3fbd1fbfec2c4dcdd3e23a355f58e51d787c"
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/full-seed505/gate.csv",
+      "sha256": "3983e75c8fd3a12f4b33ee0c19f5ef4b5044c74b1648121867090cbe054e1529"
+    },
+    {
+      "profile": "full",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed505-attempt1/full-seed505/commands.csv",
+      "sha256": "6481d12bdd5a3aad78934c7091e594d4c48cc263bc6359d901c4a0951bc5823b"
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/manifest.json",
+      "sha256": "065e94e41e48ac5462e3e655242321a46c76da3f122526ad6df6876bf40726e9"
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/full-seed506/ue-kpi.csv",
+      "sha256": "0aedf1d810672255b3495813cf762bf1136ec5872e95fe6324873ca99acdd3ec"
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/full-seed506/kpi.csv",
+      "sha256": "309be4fc323cde58ec62669226da28d2e416a77782f21c1c4a5df237aaf859b5"
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/full-seed506/stage1.csv",
+      "sha256": "a437f30d814cc2422043b29f962f9c6e9d4686b37a2fe0509534e13e2a688c8f"
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/full-seed506/gate.csv",
+      "sha256": "328551877e0d2d82b7a97b56c6733fdb6efd9e8ece8b1c1114d395df78be6de7"
+    },
+    {
+      "profile": "full",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed506-attempt1/full-seed506/commands.csv",
+      "sha256": "0be1b17517d5dc2347066abdf53f1bffe07aff31a5b29dff4f862cb7b04fceeb"
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/manifest.json",
+      "sha256": "aa85cf6191f9a33dc2fb9b8319156b49aeb1bb4a6f2464ed5415ffd0e015e566"
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/full-seed507/ue-kpi.csv",
+      "sha256": "d8b903a03b689c0cc12dc4d9482d7af7c852d4280fc5e82076fcee424ac2a33e"
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/full-seed507/kpi.csv",
+      "sha256": "b1b8b12b7310e8c993c047f5d84277370bfc32d329d2a031d35398922596f701"
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/full-seed507/stage1.csv",
+      "sha256": "b41522d69094e91c7f912d67a56763dd9bbf05bdbba8eceb96d26559b1e26ae7"
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/full-seed507/gate.csv",
+      "sha256": "626839af148c530d74e50aaf0166d77fd46523d3c2ef8ee6a646935a61ac2142"
+    },
+    {
+      "profile": "full",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed507-attempt1/full-seed507/commands.csv",
+      "sha256": "745467f90d0defda57c3a19bf573229d65672d015473d0a834867ce5ea1d4512"
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/manifest.json",
+      "sha256": "aa2ade6a8bb6df3d5944c0cbcfd362dc9c552d68ac2a7bab830cf276d4fdce4b"
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/full-seed508/ue-kpi.csv",
+      "sha256": "65eed66b77189dd7568cbc8e2a8f637732f753bf83a706cf39aef1c38cbe761e"
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/full-seed508/kpi.csv",
+      "sha256": "7c3b059b8e1302a01e45d938c1ba1f98807ef82c0b8371b27bc6acddba8bcce8"
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/full-seed508/stage1.csv",
+      "sha256": "47718c9cb9ef2e1bf70066e0f4af35a17481b4fde967ab3db40d185fbcbf2cb8"
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/full-seed508/gate.csv",
+      "sha256": "d2c3e6568fe167c425ca734f292314100ac6c8aea6f3d1412d645fcf3f527fdd"
+    },
+    {
+      "profile": "full",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed508-attempt1/full-seed508/commands.csv",
+      "sha256": "6244c526da0070e681b46d1c21202b00df46a933996adb7b4d3473ed032a4a30"
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/manifest.json",
+      "sha256": "5b6a9b0178ca414069fc366a2e3b831e94cc422b50153903f16c8ecd357f7d2d"
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/full-seed509/ue-kpi.csv",
+      "sha256": "e4f0aa8a298ba4be07e653e9bfe8858fcab12fece73944ed59430fcd0b9612c0"
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/full-seed509/kpi.csv",
+      "sha256": "b528a4aea04dd2764e546897ba45e56659674e575988b2e08d54c8e7dbadbdda"
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/full-seed509/stage1.csv",
+      "sha256": "b1514c851dd6cfad8d175382b931b3b91d14a7f41b4314e08112e7a59de5b090"
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/full-seed509/gate.csv",
+      "sha256": "c1e7f621ef87c38acea364e914f11e6fbdd4012ffa9327fb649595a7a0f0b4df"
+    },
+    {
+      "profile": "full",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed509-attempt1/full-seed509/commands.csv",
+      "sha256": "8a1584c8fd94d2e914f7956b24d22d20958556fd160016dde9d2d7ab5d1bcf4d"
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/manifest.json",
+      "sha256": "c0fb935fe94b23c1766b061485d0adfe2c2d257b5f2b45335d7e548f5d73f7f8"
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/full-seed510/ue-kpi.csv",
+      "sha256": "a7487ff023131a9e6840cf14b08c58950364248507bf6be983393d9e5f27576b"
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/full-seed510/kpi.csv",
+      "sha256": "e6a7c00d9cbd496a22d9a09164820031c3707fa28eb334fb1539d4520110566c"
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/full-seed510/stage1.csv",
+      "sha256": "88be4f27c496e939ac6aa998da6a2d8e4ab177d3ec27d0381190e7f3848604f4"
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/full-seed510/gate.csv",
+      "sha256": "acf1839d2ba37143f88908bd14a86e063722b6d7d4442006f3ccb8a4a05e9703"
+    },
+    {
+      "profile": "full",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed510-attempt1/full-seed510/commands.csv",
+      "sha256": "196d35737c8d2e8596377f1f24d36aa538c875c3abd2f7d7768b4b605d550699"
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/manifest.json",
+      "sha256": "36c08db141c5259652979b10de5b6f54d467881a2f6af0a7e81143775df9bb1a"
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/full-seed511/ue-kpi.csv",
+      "sha256": "37bb08adaeeb2f7d0bd883cb7bc1af9f63bf114d95626e4fc85a0b8921e6072c"
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/full-seed511/kpi.csv",
+      "sha256": "28a4504b3d833e57f1db1df600e6a60d87016df7588d83d4fce6c95f7b84ef1b"
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/full-seed511/stage1.csv",
+      "sha256": "61b65aa9448038a967ee0702d8cea247328f93606bb7e9999d13a3d66cafd2f5"
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/full-seed511/gate.csv",
+      "sha256": "c83581f6208f0e8962ed875e89e9d8ffcfcc03b1325a848600a5db1a883e321b"
+    },
+    {
+      "profile": "full",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/full-seed511-attempt1/full-seed511/commands.csv",
+      "sha256": "1d75c1a9d4155c7cd7ffb5de20a4971f72ed1225861a7986624695b36b1c79dd"
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/manifest.json",
+      "sha256": "41d2964185155f8cc8b2183425346527e50c0d1b39bbada1bf42a4db773e72b6"
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/mlp-seed501/ue-kpi.csv",
+      "sha256": "f49caec3629223960619a8d25e7c402291f8edb5cd9f0c976700aab7e3ba0477"
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/mlp-seed501/kpi.csv",
+      "sha256": "0ad5458bf9d4898a45e42942a958f5beb56574e840a24bc6f0f81a47becfa104"
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/mlp-seed501/stage1.csv",
+      "sha256": "a7e08ca6260af02a129ef1872371808cafd2eeb4f41ad3a94ba3161ff27b7a07"
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/mlp-seed501/gate.csv",
+      "sha256": "b6afe60d3c526cd9ecd9f2f0252068cb6b1525397386f65f5252d46507701bc5"
+    },
+    {
+      "profile": "mlp",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed501-attempt1/mlp-seed501/commands.csv",
+      "sha256": "b61ac6b43be2680d0b115a4faa17595ceb8d844cce142833f7b6d0535a971ae6"
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/manifest.json",
+      "sha256": "8a5aef4f3867de03cfb4e46308e80e70d6d80aa5e1fad92beacc8e259dc1104e"
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/mlp-seed503/ue-kpi.csv",
+      "sha256": "e5111f28383270f312de82b40c64d6db20da09efa806ed9300b0a64f2857c3bf"
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/mlp-seed503/kpi.csv",
+      "sha256": "98394a524bc5c2941be5568526fc245ef683aff2e766847d6703542ac176ae5a"
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/mlp-seed503/stage1.csv",
+      "sha256": "4a93f9614f759db4eba89f1bf5fc34f9925d195ea5072c617d679a88061d2a97"
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/mlp-seed503/gate.csv",
+      "sha256": "5fc6ba1a8ae7eb6f906ff552b84372d9eb8b22ebf7c023cc1b036eaf0bb9f3f2"
+    },
+    {
+      "profile": "mlp",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed503-attempt1/mlp-seed503/commands.csv",
+      "sha256": "f3ef85018c912c36d18c24033c4e2709db75ce64a9440499ea14030c3722ee63"
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/manifest.json",
+      "sha256": "559925d863f887b36d45ce1fdbeae473d23a6a6fc7fbfa523752a1de390a9230"
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/mlp-seed504/ue-kpi.csv",
+      "sha256": "ba9c2590c37bbd585c9c7d4703592c91dbcb4c485809a315cd203e5070599e9f"
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/mlp-seed504/kpi.csv",
+      "sha256": "bfe5dc95b27f082b9d61d883f205cc555a76a25c4482203e777adf63106a0ab8"
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/mlp-seed504/stage1.csv",
+      "sha256": "24206d232569f2f62dfaf6804426d2a123aedbb1bfeffca8014f5cf9bc93e513"
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/mlp-seed504/gate.csv",
+      "sha256": "60232c10efb4e8ff44ce531a7334c5fced7e2c59ef823c9741f7a563ed48a8ef"
+    },
+    {
+      "profile": "mlp",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed504-attempt1/mlp-seed504/commands.csv",
+      "sha256": "c2bdbecd4e28e5da7373d563b8eee721961cb2ef6cb95610d46c430c5dd990b7"
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/manifest.json",
+      "sha256": "9407a33b522f921ce30bcac57b74a6be1936db8252dd7a81241149270fd0fc29"
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/mlp-seed505/ue-kpi.csv",
+      "sha256": "22f19794eb6c64dc40d6f295608b099ed74390ecfbe23ca1711fbd0bf0c0dc69"
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/mlp-seed505/kpi.csv",
+      "sha256": "2902b8fcad1ab6043f8aa3d8e919474189c742f20420c4d3a122bcd587081def"
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/mlp-seed505/stage1.csv",
+      "sha256": "b7ea2eba44817125361d2edaae37df2091ef0266a9a3d614108c8f123c184cda"
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/mlp-seed505/gate.csv",
+      "sha256": "ac77d0b6e7350dbaf4074095a73386e0b45f127934f136496f4965fcd212b25a"
+    },
+    {
+      "profile": "mlp",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed505-attempt1/mlp-seed505/commands.csv",
+      "sha256": "430d1e4999f6100da3c5777a7a9feb69d877891ac802c26c07fcf4135886a2b8"
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/manifest.json",
+      "sha256": "b3a2a1ef09784a21ac21c1ff643a648b131b31c9d06624d999ac374e19557de8"
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/mlp-seed506/ue-kpi.csv",
+      "sha256": "e42e7786451b9250ccb40d9d8b1202803019a00a8a361ae47aa76fc8ea50433a"
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/mlp-seed506/kpi.csv",
+      "sha256": "86778f4bb36a27d6997b332718c8f4e217fda20e8119b976455bbd90fd776b2b"
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/mlp-seed506/stage1.csv",
+      "sha256": "3081720da278a6ea595f201ec3759ed05b60d5776bf4efb29063f23944941058"
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/mlp-seed506/gate.csv",
+      "sha256": "0742f71b60a65d779ad2ee2f9d9132f54371c4ec422231a72f250f0b6b82995f"
+    },
+    {
+      "profile": "mlp",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed506-attempt1/mlp-seed506/commands.csv",
+      "sha256": "683cf527f58e3f664d737d2c08887e18fcbb4ae4b4bcffb9d11f807ae7959779"
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/manifest.json",
+      "sha256": "0188128586814af19c5f5247371b5ecae26e90bc380223145fa93bc156345e73"
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/mlp-seed507/ue-kpi.csv",
+      "sha256": "9c593ccb0960011ecbbe97cbadf60af46ae00ecae4c413960b6a6c8384e96b73"
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/mlp-seed507/kpi.csv",
+      "sha256": "fc240c26589f91ea4c27b2a97a8e3628ae0ec0dddbcc7c427ea6f55d7f80a26c"
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/mlp-seed507/stage1.csv",
+      "sha256": "7074b9e21aebd01202762c7c66927b4ca1a95b1f7099614163560131eff86808"
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/mlp-seed507/gate.csv",
+      "sha256": "469fce2569a12547faa4d0a1a6c943c8894aff6b84ba1fa6ffe2987727b8a06f"
+    },
+    {
+      "profile": "mlp",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed507-attempt1/mlp-seed507/commands.csv",
+      "sha256": "bdf832937fbef2dc3f201ab6647ec46705a9d35228888a9521615ff0ab438950"
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/manifest.json",
+      "sha256": "7625417c8d445a77d89c24db09e8924fd2c0bfc5c2f936bbdf96f1a86339e196"
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/mlp-seed508/ue-kpi.csv",
+      "sha256": "f06af520f831aacb05a43c3b78bb40145e6cf070b6404b5aeb795578887a6a8d"
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/mlp-seed508/kpi.csv",
+      "sha256": "6151384c6d8af505eda1853bed20c2ddd50532fe4d31dfc3560bbcbc782ddcba"
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/mlp-seed508/stage1.csv",
+      "sha256": "849b1a2e40efc648c2298d1d71f019da9e88ce5323abf7e6f746849e2fe5ec21"
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/mlp-seed508/gate.csv",
+      "sha256": "29cc0fa309b2266a89be856635531935ab25eaee8b8cb8041957c2bd66dde9d2"
+    },
+    {
+      "profile": "mlp",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed508-attempt1/mlp-seed508/commands.csv",
+      "sha256": "1de616cb798303e720b271e989a0286b5f04229683a3df5bf1b9db2943999ec7"
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/manifest.json",
+      "sha256": "28e7d59fe3537968d2ce0fbb3d331f448854a9b386a66e4b4519945062f5fbb9"
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/mlp-seed509/ue-kpi.csv",
+      "sha256": "0908fdda9180556e732aa06682e92747aebcc09f784b4743bc3ec930f851ddb4"
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/mlp-seed509/kpi.csv",
+      "sha256": "e94df1a92e9a8db2fa1c4e49857bfabe4294cd04c62332fc4ce0083533f8f3f5"
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/mlp-seed509/stage1.csv",
+      "sha256": "2206e3558c03b37149c0cacb840dc82f3fa10d2292f319b85edc2d91db4f7bcc"
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/mlp-seed509/gate.csv",
+      "sha256": "53402ac01babb5226d4a911b6168b8275c986d5d673eef2bb0c8b27629ca02cb"
+    },
+    {
+      "profile": "mlp",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed509-attempt1/mlp-seed509/commands.csv",
+      "sha256": "61a1d5ad14d6143164c9c75f375575355d8c68b7a1c3c23f89a63e9310ab631f"
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/manifest.json",
+      "sha256": "db76ed70141e1fa7f9c82b60f0ff2d376c1274f344d096b3b25bf8de9c4d4e90"
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/mlp-seed510/ue-kpi.csv",
+      "sha256": "a00cfd2d4a06df810d687cd7c729b22e7426f6b4483a9fa684f069feb83d2503"
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/mlp-seed510/kpi.csv",
+      "sha256": "58486ec4fc127b4804e1c3b98971432073d2ab381c8e83d6d61676514cc5914f"
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/mlp-seed510/stage1.csv",
+      "sha256": "729c482d25a1aef3c12bc0a3c8121d0eb05d2c4d19a46966cb8cac760ca8ef2e"
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/mlp-seed510/gate.csv",
+      "sha256": "0b167712b4edef217f76e9f576ff015b9a6e34e1196c85be7c03336359c04569"
+    },
+    {
+      "profile": "mlp",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed510-attempt1/mlp-seed510/commands.csv",
+      "sha256": "e72e75d7f7a46cf0d96f588ef9165f82022b565e7c140ff60d146ad68c02a6fc"
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/manifest.json",
+      "sha256": "74384a8cfe967ae14cc51b7d0ccd03eedc6407fd1ac91bcb4562887a3b03ec8a"
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/mlp-seed511/ue-kpi.csv",
+      "sha256": "5b4199fb9ec8da12ecb76b24c26e9572747d4ae50326c114ad6261e3007f4e00"
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/mlp-seed511/kpi.csv",
+      "sha256": "e7bf5abf8f86b629f774348dffc43a0044a265b1a41d6845e1029167161206fb"
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/mlp-seed511/stage1.csv",
+      "sha256": "b99330c98f21069a0e22a950cd42765ccf76be28d1182551238ea1e15ecd00a3"
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/mlp-seed511/gate.csv",
+      "sha256": "a69d7baf1d2d127758dcfec5449f9360547934484bbf24a4134e6bbb7f08bc5d"
+    },
+    {
+      "profile": "mlp",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/mlp-seed511-attempt1/mlp-seed511/commands.csv",
+      "sha256": "d8a8910f0d5b3a845b82f9b9426ea6475979b262ff0b7fb2f93102c2da9c0e22"
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/manifest.json",
+      "sha256": "13f21ad3b89fd7064a624e9e4b822999dddfd8b08ec97b0fbf2af22e7abf89f9"
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/lstm-seed501/ue-kpi.csv",
+      "sha256": "a3bcc01a8dbf41bbc17b33fa91ffddab041700916b24a0a6c74f558aa0de3c72"
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/lstm-seed501/kpi.csv",
+      "sha256": "43dbf5dae61b763b5cb0a56db0ea60b9426c030644f0d22607819e1caa29f987"
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/lstm-seed501/stage1.csv",
+      "sha256": "410818a78bdc320b04b1b7bc7739a58781bcdbd008db58e3fc0a061f82035ef3"
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/lstm-seed501/gate.csv",
+      "sha256": "b817b0ddaaa30dd1f66b5451972799f70843693992a1c13632f852a962ae5d66"
+    },
+    {
+      "profile": "lstm",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed501-attempt1/lstm-seed501/commands.csv",
+      "sha256": "f1ed3c6b2c9862a9ad2259307888b84d4a4dc562939b08946be35c468470dfad"
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/manifest.json",
+      "sha256": "6ee57463a841aa212abaf96a679844454aca4a48f84c2aa149a4b39d53a0b3f8"
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/lstm-seed503/ue-kpi.csv",
+      "sha256": "31d9425a4a64d745e8f7f51ade24776a1dc2bf0fda4b72040c217396cf254cab"
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/lstm-seed503/kpi.csv",
+      "sha256": "1afffebc4880d0316cd8e2ffac516bfd2c8599099133dfd2be0ed15ea68db4bc"
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/lstm-seed503/stage1.csv",
+      "sha256": "3136b13f4b0d7625aa9f77d8d1fe9c02045cc8086c5891a697b2bc241c1c2663"
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/lstm-seed503/gate.csv",
+      "sha256": "cf02adcbe3ee9d883bb546e84d0c78f57e391d9bc14735854f0eb29d3d14e8f0"
+    },
+    {
+      "profile": "lstm",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed503-attempt1/lstm-seed503/commands.csv",
+      "sha256": "0125883e5fe9f9c3c44ed4bc2a80b585445a541d892dbd0b5cccc7af74e2d97d"
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/manifest.json",
+      "sha256": "415d160ccda8afb262892fcb69088242725366bfc60af7a55284d6d6dab0c01d"
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/lstm-seed504/ue-kpi.csv",
+      "sha256": "3a5e9e11e3e516744628a78ee0b1ca921fc136148993869616236c07f85b31d2"
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/lstm-seed504/kpi.csv",
+      "sha256": "39624ed3f7a2d2553a22f7c9f65f1d18e388ae1bae27acbca21a2a7e74818b89"
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/lstm-seed504/stage1.csv",
+      "sha256": "5265593688948b8e6bda7adf9c11cd53166b1a9a274fbd18696208bd438db75d"
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/lstm-seed504/gate.csv",
+      "sha256": "7179c5e3e74fedfb6864cb5f0db4bfc648348aa40f8ca56e70db8afd76fd118e"
+    },
+    {
+      "profile": "lstm",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed504-attempt1/lstm-seed504/commands.csv",
+      "sha256": "89b23752241dfcb159dd49f6a46ef9dd34e2399e12edb6346f5d21e6e1daa1ce"
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/manifest.json",
+      "sha256": "17e4938c8e8c95bfcc48d231a851283f21d1b5606542db889fdad125eb588b92"
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/lstm-seed505/ue-kpi.csv",
+      "sha256": "b650f313c968febe6dc0da5621185b022ec681604cc7cab7c35b173b74bd6469"
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/lstm-seed505/kpi.csv",
+      "sha256": "533cf785f2157ea5722abb27aef0853332c3c95a2cba9929f3052f501472b5bf"
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/lstm-seed505/stage1.csv",
+      "sha256": "565016ba005b0b3d5b131374c3463563c502163626d3e73cd44fd97d6ef5d8bc"
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/lstm-seed505/gate.csv",
+      "sha256": "d4fa0f6d7fbde02799636849b358a90f2f46e956b620e762551029a4dc315898"
+    },
+    {
+      "profile": "lstm",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed505-attempt1/lstm-seed505/commands.csv",
+      "sha256": "2c1fe7469647cf03a9548ad03e1fc399c6efc24f935ee8e4e48751ac582efd29"
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/manifest.json",
+      "sha256": "36b10533ca4f1b5ce8735a60bad872cfa36915eb14b9ebdfa2119873d2e5766c"
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/lstm-seed506/ue-kpi.csv",
+      "sha256": "9ac947152dabc7eaf344eeefc69d24109acfea28b261dbb010e2eecb12baa742"
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/lstm-seed506/kpi.csv",
+      "sha256": "62e29b2a77fbf5348b142961a34e3c0445e7177b9494a4cbf2ec5bff5c648313"
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/lstm-seed506/stage1.csv",
+      "sha256": "f4de16896eeee895b785256c01db3106c309c4394b8878b528732bef96b0976b"
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/lstm-seed506/gate.csv",
+      "sha256": "f6d1e490b95ae4eb0b27cbd69aee760743abe5764110e1e1ba8847d7a17db674"
+    },
+    {
+      "profile": "lstm",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed506-attempt1/lstm-seed506/commands.csv",
+      "sha256": "83f7f46486970c33ceea05c81a3ad8fe84932460f4111da2fdf1dd4e2667cf2b"
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/manifest.json",
+      "sha256": "0d0e77426ea9f5034d750ce314de3f4d7ce920f9183bc234bfae96e098684d81"
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/lstm-seed507/ue-kpi.csv",
+      "sha256": "76cdb8c8a4792b4b41b43e2bae78133273fde22b335622eaacafb5dd53aaac77"
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/lstm-seed507/kpi.csv",
+      "sha256": "585d0a5f63e519a77d0085a55420625150681aca135fed43097471cceefa7f23"
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/lstm-seed507/stage1.csv",
+      "sha256": "cc4d27f9143cea7ac38e19a18e659fba70e045357e9300599f4c6a4ee999b84e"
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/lstm-seed507/gate.csv",
+      "sha256": "0d7c49b8e0fae448e494bafa0b3e0ad0c86498e3e59c68a721085a6844e46232"
+    },
+    {
+      "profile": "lstm",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed507-attempt1/lstm-seed507/commands.csv",
+      "sha256": "498f1fa5f700215c3eb90d469befb80f189e5d7b5d4fef30c8c2545f7ef43406"
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/manifest.json",
+      "sha256": "6c69832a4c0f0c829be2e01553234a3f62ca44b258b62294ceda450a923937ec"
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/lstm-seed508/ue-kpi.csv",
+      "sha256": "fc3eb17db79f7b7ca6d231406fd81e30798fbee289e5911e7d5b39c9e092aa1f"
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/lstm-seed508/kpi.csv",
+      "sha256": "eda7dfdbd99c7bda73663d271c859c585c094f40cf0c86db7c231425a0d83b9a"
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/lstm-seed508/stage1.csv",
+      "sha256": "1db01cbf7b9462ba59990a0b73613a2acb498344a3ba9fea487d88ab73409ff1"
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/lstm-seed508/gate.csv",
+      "sha256": "b2de44c2157dfbd0029c93fc402733bd21f500a56972981535d9394e08aed26a"
+    },
+    {
+      "profile": "lstm",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed508-attempt1/lstm-seed508/commands.csv",
+      "sha256": "25e9384a05541fdfa71cc82717650c1b2c4b2a382042d204ff04b935fe20a80a"
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/manifest.json",
+      "sha256": "3c3d9855f52369848e759751980d5666c860c7294aebc4bb497ecdc8cd1dbabf"
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/lstm-seed509/ue-kpi.csv",
+      "sha256": "209ce6f221cb3e6afd0806f5f362cbbffd387621d93ab8470b284e9bcf29583a"
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/lstm-seed509/kpi.csv",
+      "sha256": "3fe7ecb20865d2e24c54db391d4e79d67c830927cebf4d3640b6d595257f8d4e"
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/lstm-seed509/stage1.csv",
+      "sha256": "0bba53c22b392d335cc6b662345ecdd8e96d0bcd21fe5a77ab7617e9abad5612"
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/lstm-seed509/gate.csv",
+      "sha256": "36258db9cfb82bdc796f126f1244a328503e36bd37f6613b6d9d24273b2ed918"
+    },
+    {
+      "profile": "lstm",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed509-attempt1/lstm-seed509/commands.csv",
+      "sha256": "85a86a4baf809b10b46f706d13d31f554af94b2994c447c4b486bb7a7cd4dd78"
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/manifest.json",
+      "sha256": "d0d82a540137e50555b6f8fd621bb719416e7c0d7a6fc85238eb9c0bd27e3dd3"
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/lstm-seed510/ue-kpi.csv",
+      "sha256": "c26f3bb0fc5b609e589c7b2ad99b0e012b21515c61aa699a96318a1d873e213c"
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/lstm-seed510/kpi.csv",
+      "sha256": "cece4dc868f6d3b96492a6cb83c3806c5535deaa5baefb6a9cafe8a550296e34"
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/lstm-seed510/stage1.csv",
+      "sha256": "88d09f99f6691df196d3eb323ff250f1e4bbd187682c4676532a81b76338a910"
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/lstm-seed510/gate.csv",
+      "sha256": "de878fe0f94e275020b093899e8e6bdb6e7d62d45d7f1f3ebca216d2005b87e5"
+    },
+    {
+      "profile": "lstm",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed510-attempt1/lstm-seed510/commands.csv",
+      "sha256": "b03f7508eefdf575b595bd74f906df3d3c0b165eda827bd9397a28dfbb109e4d"
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/manifest.json",
+      "sha256": "87f56282404927645cbbc6f745cb67c7dda4f78aa8218798f458f8ba6b4defc5"
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/lstm-seed511/ue-kpi.csv",
+      "sha256": "3a6a3163822a955e491c2a31be42e9bdd0ab292653f61c5cb2068e04771e6fa7"
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/lstm-seed511/kpi.csv",
+      "sha256": "3a71ee3d4e65e81c1ead336b570cfed7c5ea460be020a61ebe75805d9c26b2cb"
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/lstm-seed511/stage1.csv",
+      "sha256": "a795d3b52f02e03238a827bfcdeb2477e3dd61232422315e89cc9ec8a46b8d88"
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/lstm-seed511/gate.csv",
+      "sha256": "534bebc69b95caba5118d5dee2f2296a018e7d1378971652779d8e4fe5ca7f03"
+    },
+    {
+      "profile": "lstm",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/matched-extension-2026-12-17/attempts/lstm-seed511-attempt1/lstm-seed511/commands.csv",
+      "sha256": "8ce37b365f8c5647fa1d16a086a1b9718f93cf6a5d1723181773469e3efdb067"
+    },
+    {
+      "profile": "stage1",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed501-attempt1/manifest.json",
+      "sha256": "f1a9e2765cbceeb661692eb69e96a9dc1a21beb5f0d4e4a20cfe7141e5c777d0"
+    },
+    {
+      "profile": "stage1",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed501-attempt1/stage1-seed501/ue-kpi.csv",
+      "sha256": "6b883ba321cc8867f0c931a636034240eb473ebc6dad7af837e93631235ba006"
+    },
+    {
+      "profile": "stage1",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed501-attempt1/stage1-seed501/kpi.csv",
+      "sha256": "b3493fad6a1b905967bb19f9430a8685c175082cf1204730ee2d6feed5710c72"
+    },
+    {
+      "profile": "stage1",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed501-attempt1/stage1-seed501/stage1.csv",
+      "sha256": "d212c664dcb47dd67a3e29cbe206b2e0fa2e9619f5ab41bfc0f4b689d6a5e6a1"
+    },
+    {
+      "profile": "stage1",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed501-attempt1/stage1-seed501/commands.csv",
+      "sha256": "ce499ab9c8a07f34bb1656660d2ff7c345ba6f8357e37d79f00aa26cca480819"
+    },
+    {
+      "profile": "stage1",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed503-attempt1/manifest.json",
+      "sha256": "d58a9288ac08cb75be92b035c61fb8ba4bd47d20a7c44c31f333c42e1dec0cf8"
+    },
+    {
+      "profile": "stage1",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed503-attempt1/stage1-seed503/ue-kpi.csv",
+      "sha256": "72d1c8fc4e2329b3dacd811cb7229144153cf54836646abfdfd119a771b0f72c"
+    },
+    {
+      "profile": "stage1",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed503-attempt1/stage1-seed503/kpi.csv",
+      "sha256": "108c2d1a722e0b37ba238d5a68aa1fca8f5279c35fec5f93479d0530cc23644d"
+    },
+    {
+      "profile": "stage1",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed503-attempt1/stage1-seed503/stage1.csv",
+      "sha256": "c34bf7cd4557de0f6812ecf9a4b72c3d83c898764bf642e5b01db8438383b3fe"
+    },
+    {
+      "profile": "stage1",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed503-attempt1/stage1-seed503/commands.csv",
+      "sha256": "02baadc73b0fd87ab12bba7401958bd0d3c865d7e74f8855ccf3dc47bd824278"
+    },
+    {
+      "profile": "stage1",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed504-attempt1/manifest.json",
+      "sha256": "4c87ab8f4523327e3590cea6ea5fde927bd0584f77ece7dd293e62220de94c94"
+    },
+    {
+      "profile": "stage1",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed504-attempt1/stage1-seed504/ue-kpi.csv",
+      "sha256": "c4cd3b3aec58e4b6cead1198009403940cd540b9432954f5bbc99d8e6be9f3f7"
+    },
+    {
+      "profile": "stage1",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed504-attempt1/stage1-seed504/kpi.csv",
+      "sha256": "989b5ed2ea9366f4bd3eafe4a3bbd97f48637687224ff2d73c81a5758cbfeb23"
+    },
+    {
+      "profile": "stage1",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed504-attempt1/stage1-seed504/stage1.csv",
+      "sha256": "00ab5b592f9fbc4a2bb46ce6bc7db33d5c2770dcacf6bf2940052ee0447dfd74"
+    },
+    {
+      "profile": "stage1",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed504-attempt1/stage1-seed504/commands.csv",
+      "sha256": "2e6cfb1dcbc3ded2baee383133ca464f8b3ee3de9e962c8127b7d8c72dec6dfa"
+    },
+    {
+      "profile": "stage1",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed505-attempt1/manifest.json",
+      "sha256": "64ee939da7a11d516701ebb1cfb9fd838e74791f0c7add47b8493cb99f4ae734"
+    },
+    {
+      "profile": "stage1",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed505-attempt1/stage1-seed505/ue-kpi.csv",
+      "sha256": "3e98e6c2458e1b11ae3fdf235ee849c0cfc695967f5569b4e14c2bdd5168e7e4"
+    },
+    {
+      "profile": "stage1",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed505-attempt1/stage1-seed505/kpi.csv",
+      "sha256": "f6b38562f0dcfb93b5648c02d62b109a93cc6577bc22e0f0c21fb52fa349675d"
+    },
+    {
+      "profile": "stage1",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed505-attempt1/stage1-seed505/stage1.csv",
+      "sha256": "8807dad20beac183bf41b5d4248adfababc60c16c65d84ded5bcfd835bb5129f"
+    },
+    {
+      "profile": "stage1",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed505-attempt1/stage1-seed505/commands.csv",
+      "sha256": "6e78742ea9fbfab0b32cb1ccc95397aeb4c4434a9da184e0b318bf786dc4879c"
+    },
+    {
+      "profile": "stage1",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed506-attempt1/manifest.json",
+      "sha256": "5bfdf8c7abf10a1fd87b189c44c70ff2de15658fdeba892fb00612667df0b8d3"
+    },
+    {
+      "profile": "stage1",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed506-attempt1/stage1-seed506/ue-kpi.csv",
+      "sha256": "f2f4c90437d37d758bc086fedf775118392d317f04168f351881a8da1891a82f"
+    },
+    {
+      "profile": "stage1",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed506-attempt1/stage1-seed506/kpi.csv",
+      "sha256": "4742a363cb778cf0bb38e244e661cf8f2549c7204859450dfdb8b4b78211625a"
+    },
+    {
+      "profile": "stage1",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed506-attempt1/stage1-seed506/stage1.csv",
+      "sha256": "0783f70781847207d6daa71bb245c3c3ab5c4d81d9533b46b39ebd694ff8dce1"
+    },
+    {
+      "profile": "stage1",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed506-attempt1/stage1-seed506/commands.csv",
+      "sha256": "aef7dabedb0e602bc1a448f15a06c1f893157b7eda2c4bccaef8425eb4e7a1e2"
+    },
+    {
+      "profile": "stage1",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed507-attempt1/manifest.json",
+      "sha256": "1370620037ad8b52c98efae4c8b09aa932b26e6ce5c75c9761c1303322cbb546"
+    },
+    {
+      "profile": "stage1",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed507-attempt1/stage1-seed507/ue-kpi.csv",
+      "sha256": "3ec7fa15944be6a8bbf9b57c3d4c8f038dbc6d6b108a7ea147d67eb2ba322755"
+    },
+    {
+      "profile": "stage1",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed507-attempt1/stage1-seed507/kpi.csv",
+      "sha256": "59eac72f23f60c089e33431d6bff9fbacfa9fa9f9db9896159ebc6e20969569b"
+    },
+    {
+      "profile": "stage1",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed507-attempt1/stage1-seed507/stage1.csv",
+      "sha256": "726151ee842b1b3a54a5d3537e66847e70f91c498784b2cf4ad7ce07eb930a8d"
+    },
+    {
+      "profile": "stage1",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed507-attempt1/stage1-seed507/commands.csv",
+      "sha256": "8e7c852a1aa0f922d7612de0dde2993101c094666bfeab02467bccac80746b14"
+    },
+    {
+      "profile": "stage1",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed508-attempt1/manifest.json",
+      "sha256": "fb0f8c7c7f67bf0fa936111e6d69639a7ad02928c071087bbfe43223b02657db"
+    },
+    {
+      "profile": "stage1",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed508-attempt1/stage1-seed508/ue-kpi.csv",
+      "sha256": "bc02522440dc552a6819ee7bd5754f1f14d3703db6d6163dac1284afbc6d181b"
+    },
+    {
+      "profile": "stage1",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed508-attempt1/stage1-seed508/kpi.csv",
+      "sha256": "c156685637736a2c41b3e91dfabb15cc6b4bc8f44d1e13a71e51fe57b7af97d5"
+    },
+    {
+      "profile": "stage1",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed508-attempt1/stage1-seed508/stage1.csv",
+      "sha256": "926a16c5373def48fb1be0a462f66db039532b08cdc15a48f3772b580c869905"
+    },
+    {
+      "profile": "stage1",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed508-attempt1/stage1-seed508/commands.csv",
+      "sha256": "5782b1ed3077361f7cba58c5695153e83991aba6b412c37c2e6da08f2cfb1db3"
+    },
+    {
+      "profile": "stage1",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed509-attempt1/manifest.json",
+      "sha256": "3af5e5f5717cb503574c50173fd641a24356d186a3a966de732ba048c6884b60"
+    },
+    {
+      "profile": "stage1",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed509-attempt1/stage1-seed509/ue-kpi.csv",
+      "sha256": "39b541d6fef9a4530697dbaf27515a28bc88eabd751e09bd4da4233c0ee96677"
+    },
+    {
+      "profile": "stage1",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed509-attempt1/stage1-seed509/kpi.csv",
+      "sha256": "7db39b6ce905bbe59ce6ff04f6bf5f64cb9b7a03987015b3f9749e7e2f121440"
+    },
+    {
+      "profile": "stage1",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed509-attempt1/stage1-seed509/stage1.csv",
+      "sha256": "581e3fb1a2a1d890eac84c01722c6b3e2937acb361b526ef2626716ba9fd290c"
+    },
+    {
+      "profile": "stage1",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed509-attempt1/stage1-seed509/commands.csv",
+      "sha256": "454bf7c18aa70ed640479b15b5b9da9876c79e7409b38adfb9bced23c1fe7bbe"
+    },
+    {
+      "profile": "stage1",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed510-attempt1/manifest.json",
+      "sha256": "9a9cc6e58b1eb14d4828d945146de28d8130d1f7cae68b4eee43c876268c6726"
+    },
+    {
+      "profile": "stage1",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed510-attempt1/stage1-seed510/ue-kpi.csv",
+      "sha256": "6afdcafa8b1126921486f1eb1b4ecb2afd4a0a08b51f2eb99a2e5b77ce9bda56"
+    },
+    {
+      "profile": "stage1",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed510-attempt1/stage1-seed510/kpi.csv",
+      "sha256": "96f9557581e7e0ffb85a4a48866b542e0852ea231003636173260406c6e84bca"
+    },
+    {
+      "profile": "stage1",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed510-attempt1/stage1-seed510/stage1.csv",
+      "sha256": "360cacb3bb03e3f5192bbeaa136b93153ab6579ec6b6ab7f70b3815f89bc6d5b"
+    },
+    {
+      "profile": "stage1",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed510-attempt1/stage1-seed510/commands.csv",
+      "sha256": "0be9e318330b5969871206a8104d1f810f31121052fbde0e5616b9388101dbe3"
+    },
+    {
+      "profile": "stage1",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed511-attempt1/manifest.json",
+      "sha256": "e14f188cd55cf5eb81640509fbb7bad74c4f85c6c1f9a82757e2c81f327f69ac"
+    },
+    {
+      "profile": "stage1",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed511-attempt1/stage1-seed511/ue-kpi.csv",
+      "sha256": "b8f9b493bf3bf4d6fd1627e136b251a2e50a07f680b5df0a9d69d38bc808f882"
+    },
+    {
+      "profile": "stage1",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed511-attempt1/stage1-seed511/kpi.csv",
+      "sha256": "6f3b71cad3eda2177857e55af2b5d9968ba92b8fd1477e741180b38bf1551f7f"
+    },
+    {
+      "profile": "stage1",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed511-attempt1/stage1-seed511/stage1.csv",
+      "sha256": "6404757dad323d27a7f07a590fea2aa1ae2940d317f8304cd9550b53362e9a18"
+    },
+    {
+      "profile": "stage1",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage1-seed511-attempt1/stage1-seed511/commands.csv",
+      "sha256": "0c3a4f7be322e1951f1e9fb5612dbb999a33dcdd5758a7b96d1b0aec58d474f0"
+    },
+    {
+      "profile": "stage2",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed501-attempt1/manifest.json",
+      "sha256": "9c9baa45e413cb34fd931e7aad2d4df1758bd448243be1d6dbf8f8d6f5118b62"
+    },
+    {
+      "profile": "stage2",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed501-attempt1/stage2-seed501/ue-kpi.csv",
+      "sha256": "dc209c0a535c31c36867fc079de53b49ddaa6ff43a08b5d1e083f5131f46cb07"
+    },
+    {
+      "profile": "stage2",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed501-attempt1/stage2-seed501/kpi.csv",
+      "sha256": "3d7cc2309fafb477ea7b0b45396cc9deadd98ae8b5a56ab3171ca8923545f150"
+    },
+    {
+      "profile": "stage2",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed503-attempt1/manifest.json",
+      "sha256": "a2e7120abf7b37d82095e01d4153ef772a6600ac4af952ff0ac227afb2262f3e"
+    },
+    {
+      "profile": "stage2",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed503-attempt1/stage2-seed503/ue-kpi.csv",
+      "sha256": "40c48ee27c1dc5158f575a2cd8fb053ade53270d7e99dfc47bfd18cc48625433"
+    },
+    {
+      "profile": "stage2",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed503-attempt1/stage2-seed503/kpi.csv",
+      "sha256": "42f900ab1dc034673805e9c177d188f6bbeb910a7edf9347f197e22e670d9a9f"
+    },
+    {
+      "profile": "stage2",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed504-attempt1/manifest.json",
+      "sha256": "92840b356b1c8fecdb54396d76c89339ca400a91647c48d2f6b5fb7b084620b1"
+    },
+    {
+      "profile": "stage2",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed504-attempt1/stage2-seed504/ue-kpi.csv",
+      "sha256": "b5e81b801ab684ccb687fc13d74f44cd8adc5bc4d82b3103f6a36c80ab15b071"
+    },
+    {
+      "profile": "stage2",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed504-attempt1/stage2-seed504/kpi.csv",
+      "sha256": "e768bc9f8f93b0e552418b217ba179bb63ce70d324652fff21703ccbc030fd9b"
+    },
+    {
+      "profile": "stage2",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed505-attempt1/manifest.json",
+      "sha256": "26a56952adc84f7f27c5f9704e70202bc26788fe8d35fa6b5adcfac51f1cd5d5"
+    },
+    {
+      "profile": "stage2",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed505-attempt1/stage2-seed505/ue-kpi.csv",
+      "sha256": "4eb79c31be6da68b80eb9e51c0bb67cd85a9e9648517cbbece7dd84cbff4f65e"
+    },
+    {
+      "profile": "stage2",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed505-attempt1/stage2-seed505/kpi.csv",
+      "sha256": "cd106e2d131f4b8ecb9597dfea2a0a75f84bc830d2d85c6d08a29b366bb7ad6c"
+    },
+    {
+      "profile": "stage2",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed506-attempt1/manifest.json",
+      "sha256": "c03b29bb8944f696bf73833b87f1b971b10b006bcbef76e79c99917d6385f840"
+    },
+    {
+      "profile": "stage2",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed506-attempt1/stage2-seed506/ue-kpi.csv",
+      "sha256": "bfc4a5076ed0bb535be7cf07cc69d0725df6220cd68e63c1c9ddf388a095d94d"
+    },
+    {
+      "profile": "stage2",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed506-attempt1/stage2-seed506/kpi.csv",
+      "sha256": "24c0ccecf0e112d3254870b362de925266e3fd8fb98167878686baf1190ef7d0"
+    },
+    {
+      "profile": "stage2",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed507-attempt1/manifest.json",
+      "sha256": "6eedd681f39445e0db54acda079397aaaa1cf4548fb3cd9ba841f11318d6ea84"
+    },
+    {
+      "profile": "stage2",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed507-attempt1/stage2-seed507/ue-kpi.csv",
+      "sha256": "f2b3acafa9be546d40df22361a9862e82b4d0ac01a293f5d3ebab87b3b1aadc9"
+    },
+    {
+      "profile": "stage2",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed507-attempt1/stage2-seed507/kpi.csv",
+      "sha256": "a05e51756d097d251a0333ec02b0575012bf10c564ebb356ab6043f6ea45bd6e"
+    },
+    {
+      "profile": "stage2",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed508-attempt1/manifest.json",
+      "sha256": "503ca13b6f8f114774ef97331c4a9208fd7aea15cbbf435c4c126a0c0756c131"
+    },
+    {
+      "profile": "stage2",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed508-attempt1/stage2-seed508/ue-kpi.csv",
+      "sha256": "fc032e6dd322dcee076302e71f34d11f6c71790af7a3f73e575692f79784aed8"
+    },
+    {
+      "profile": "stage2",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed508-attempt1/stage2-seed508/kpi.csv",
+      "sha256": "bbf1d8cb2d74e65b8a61a80e87f52e74e9d91d40d4f084d8ec0b00f76ff07b30"
+    },
+    {
+      "profile": "stage2",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed509-attempt1/manifest.json",
+      "sha256": "11ee1fd4cbdf37ef98373f00b315074d9715792340bd37d542a9320f7dcb8926"
+    },
+    {
+      "profile": "stage2",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed509-attempt1/stage2-seed509/ue-kpi.csv",
+      "sha256": "5b0d0572254c30b0b1ec1481b93c929e158e01f0c64f9d55986848dbddff2b65"
+    },
+    {
+      "profile": "stage2",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed509-attempt1/stage2-seed509/kpi.csv",
+      "sha256": "bf086d758e300498436a2d3f4b5749df5ac0b510ee50e3a448ffe252d15940a4"
+    },
+    {
+      "profile": "stage2",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed510-attempt1/manifest.json",
+      "sha256": "206fb6735bfaf6ce7777935ffbe42709dc012f7c4aa2ebbd68596f170eeba2a9"
+    },
+    {
+      "profile": "stage2",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed510-attempt1/stage2-seed510/ue-kpi.csv",
+      "sha256": "3b35385cab814f1c78316a3b0c377607adc9633ce2f0870cfbe367c5747cf904"
+    },
+    {
+      "profile": "stage2",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed510-attempt1/stage2-seed510/kpi.csv",
+      "sha256": "569e3f65117e54d4fe9f1b96380988e4dd28ec192869d212a410c10cbbccc000"
+    },
+    {
+      "profile": "stage2",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed511-attempt1/manifest.json",
+      "sha256": "d03dd1d41dd03a6c910be7ad6e06ef9c30b45467a523ad514db0774fe290d0f2"
+    },
+    {
+      "profile": "stage2",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed511-attempt1/stage2-seed511/ue-kpi.csv",
+      "sha256": "73e7f78b5e107a614b98e8dc88009591a6afdfd4aa302dd74d3d6f38248c598a"
+    },
+    {
+      "profile": "stage2",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/stage2-seed511-attempt1/stage2-seed511/kpi.csv",
+      "sha256": "a396fd2a87eb7ff8584ea709c1e7498e006f32798b91f519bab6f7d5c9f190df"
+    },
+    {
+      "profile": "noes",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed501-attempt1/manifest.json",
+      "sha256": "053cb42361cf2ebde3975797f61bdbc49b83ca1abe1f74a10147f93d453d9c6a"
+    },
+    {
+      "profile": "noes",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed501-attempt1/noes-seed501/ue-kpi.csv",
+      "sha256": "949a0c27e93f0bd3264f6c2d0cfead47d64f2f6b2596b29d487aae97b9793498"
+    },
+    {
+      "profile": "noes",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed501-attempt1/noes-seed501/kpi.csv",
+      "sha256": "699c0dce4642fb95ee1105a1ec12c164408ff3a6fccd45316575e0b494d17528"
+    },
+    {
+      "profile": "noes",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed503-attempt1/manifest.json",
+      "sha256": "dcaf3fd5a13428d42c30708bbda10ee5d051239e8cbdb2929aa824b8ee381509"
+    },
+    {
+      "profile": "noes",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed503-attempt1/noes-seed503/ue-kpi.csv",
+      "sha256": "f8df0bd4deaf5decef00da696727f3ce8ad0391636200081b15d1efde3c4aa93"
+    },
+    {
+      "profile": "noes",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed503-attempt1/noes-seed503/kpi.csv",
+      "sha256": "9fcf4b33a44b4e971982d62c63a63271842f54d376783f8295e871ec66f0f0a0"
+    },
+    {
+      "profile": "noes",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed504-attempt1/manifest.json",
+      "sha256": "f0d85bcf7276b26b28fd256de3d926aaf48a47a9efff651e20125dfbde1db15e"
+    },
+    {
+      "profile": "noes",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed504-attempt1/noes-seed504/ue-kpi.csv",
+      "sha256": "c0b8e90fad7565a2e90c8c040252ebe7b7559015c3dbe8b74f1b2c8d6c24610e"
+    },
+    {
+      "profile": "noes",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed504-attempt1/noes-seed504/kpi.csv",
+      "sha256": "805ac61958b203003ae7146d3e834e973354a97cc964ebd848f544014c72777e"
+    },
+    {
+      "profile": "noes",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed505-attempt1/manifest.json",
+      "sha256": "67d696f4e7a090c4cc5b5074301ff1a7633e8bb2175355ca54c1b6068cfc6949"
+    },
+    {
+      "profile": "noes",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed505-attempt1/noes-seed505/ue-kpi.csv",
+      "sha256": "23e60525186ad8cd9a7f2a6b6688783646076322e8484accfc4484914a9e7c2f"
+    },
+    {
+      "profile": "noes",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed505-attempt1/noes-seed505/kpi.csv",
+      "sha256": "5418d059c3ce2798535fd7c33e4b28ee58d1e8bc20ee2c1bb558929d98f27864"
+    },
+    {
+      "profile": "noes",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed506-attempt1/manifest.json",
+      "sha256": "b9de56e5fd2b0d1168423981a45bcd3fb0bc7f1b50eda85aab8b9383c0cdbce0"
+    },
+    {
+      "profile": "noes",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed506-attempt1/noes-seed506/ue-kpi.csv",
+      "sha256": "493ba93213de2d5292a19bbc1932d64b597782fc41e43a04b41e2154910b4eec"
+    },
+    {
+      "profile": "noes",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed506-attempt1/noes-seed506/kpi.csv",
+      "sha256": "905240ab37ea3418b52b0019a6a0460d856af480adad15e3dabeffba70e7e89f"
+    },
+    {
+      "profile": "noes",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed507-attempt1/manifest.json",
+      "sha256": "8d18ded9a6a2060130bd53c50900ff4873f523d4760843a1bb6d6290a8967824"
+    },
+    {
+      "profile": "noes",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed507-attempt1/noes-seed507/ue-kpi.csv",
+      "sha256": "f78a4ced3f3de6a20b18fa62d2ca2c74fdc020409f02ef95055dcb325faba8ac"
+    },
+    {
+      "profile": "noes",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed507-attempt1/noes-seed507/kpi.csv",
+      "sha256": "cce8f483f6824880c95ea317b8e33d8c0f82d7389b8816bc07bff5ba5fe015f4"
+    },
+    {
+      "profile": "noes",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed508-attempt1/manifest.json",
+      "sha256": "b4f0ea70c2de8dc28de92604e42a98f854e259e8bf4242385823b04eecdfecf2"
+    },
+    {
+      "profile": "noes",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed508-attempt1/noes-seed508/ue-kpi.csv",
+      "sha256": "1d7615f56080e769e594c3a4fc690b78f9587cf3e485064b7256e6a82f3e9eaa"
+    },
+    {
+      "profile": "noes",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed508-attempt1/noes-seed508/kpi.csv",
+      "sha256": "996c6d60bd138caeff063abd7b2b2edeca5f6b6b2e9004f523449f3a270d0ac6"
+    },
+    {
+      "profile": "noes",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed509-attempt1/manifest.json",
+      "sha256": "e1ccbc37f859075b450fae2500fd9845b00a438e4aa4452a0b65df287b43ca29"
+    },
+    {
+      "profile": "noes",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed509-attempt1/noes-seed509/ue-kpi.csv",
+      "sha256": "abc9c34c52ceb7a5b2d63e4e58af9b518357649b621d9a43abe16cf97d6b1b0f"
+    },
+    {
+      "profile": "noes",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed509-attempt1/noes-seed509/kpi.csv",
+      "sha256": "d1530ce99cde9ddcae1dd973e1ed602eea717ecab111909093bea89373a80f9f"
+    },
+    {
+      "profile": "noes",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed510-attempt1/manifest.json",
+      "sha256": "5d0ed4fd7b0521a23c969fa7ec3ab99da9fad0b3e2c3068969ce7a3f9515b70f"
+    },
+    {
+      "profile": "noes",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed510-attempt1/noes-seed510/ue-kpi.csv",
+      "sha256": "d890c599aa958cb9423982d6459faf11999f5a1a0004ea7d2c71757c2d4d94f4"
+    },
+    {
+      "profile": "noes",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed510-attempt1/noes-seed510/kpi.csv",
+      "sha256": "659c32d12e6b5bacbd786a357bcd6d9c6254ea5d7d462b1253cf2bee89f6d931"
+    },
+    {
+      "profile": "noes",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed511-attempt1/manifest.json",
+      "sha256": "73aea255c389c7b47040032d1bfe0c438344565d71da48d825b29f65da67f85d"
+    },
+    {
+      "profile": "noes",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed511-attempt1/noes-seed511/ue-kpi.csv",
+      "sha256": "dfb743c4310989566ba3c32c179aaf14d88f91c428879e094e1c7d8bbd7a4377"
+    },
+    {
+      "profile": "noes",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/large-validation-2026-12-09/production/attempts/noes-seed511-attempt1/noes-seed511/kpi.csv",
+      "sha256": "908c353bc33fdaa938a5273dd6e1a3537ee91da3824ce4ae8676671b24ced209"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed501-attempt1/manifest.json",
+      "sha256": "96b4ef83da2858b95ecc6a9da45708b5862c7446b489bbd0629a8063fa9273e8"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed501-attempt1/es-priority-seed501/ue-kpi.csv",
+      "sha256": "e8cb58ae664c2b73b87a130e62c3634b80f73d5ed456713d4989758e87c65158"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 501,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed501-attempt1/es-priority-seed501/kpi.csv",
+      "sha256": "8dbecbc8baf529e59024c34168837f0f745eca33fe5ab5c7f76835eafe169a86"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed503-attempt1/manifest.json",
+      "sha256": "a690227948df4ad88d14608abc06e09341d6852e61d9dc9d505902824bef8753"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed503-attempt1/es-priority-seed503/ue-kpi.csv",
+      "sha256": "3ecbeae6bda6d66481abebdc121cb1a148249b8fecd054c30e841d639ed9e185"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 503,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed503-attempt1/es-priority-seed503/kpi.csv",
+      "sha256": "72f01835ca7ca332edc7513462bd75e0ced00cef3be9f67a3de7e88ac7246843"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed504-attempt1/manifest.json",
+      "sha256": "21eb71beda52b6d23a890298c8d48d4952b722443eec92e53a0e948029323653"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed504-attempt1/es-priority-seed504/ue-kpi.csv",
+      "sha256": "44c66b507607aebd98ead11743c1863150dc66a783af1e58fc1b825c7b948929"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 504,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed504-attempt1/es-priority-seed504/kpi.csv",
+      "sha256": "0e48e7d02652e1a20bafde2c2ca06106013c027be8afc15c6078b218eb6c81b6"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed505-attempt1/manifest.json",
+      "sha256": "580d13463136e21139a5f5198b259328df722a4f33c426c2a517462ea2b1767d"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed505-attempt1/es-priority-seed505/ue-kpi.csv",
+      "sha256": "1a2441b89953ed48c77dcf91673a0ba5e57855fff53bbae709960c1e3eb2a029"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 505,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed505-attempt1/es-priority-seed505/kpi.csv",
+      "sha256": "a4039151963e4ca5df48fd37ff98347bb8404384ba78b4e8ef8efa32c3c173d0"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed506-attempt1/manifest.json",
+      "sha256": "8d77377ba00d4c63726825754cff917a2b8786d95cae2164d371657a664ef737"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed506-attempt1/es-priority-seed506/ue-kpi.csv",
+      "sha256": "2f18185f1fba833593f3f049bd669e165cb1efcb524bd0db90668c75ca365a25"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 506,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed506-attempt1/es-priority-seed506/kpi.csv",
+      "sha256": "64ac3dbbdd33278722bad1cf1461d07b8b30b533e20176f3f12144ddcf0832cb"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed507-attempt1/manifest.json",
+      "sha256": "1325299933eca07ee0621a97304b295c571f2933071311fc1bdc3be9abc11f34"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed507-attempt1/es-priority-seed507/ue-kpi.csv",
+      "sha256": "0d5b34634ecc12a10ccaf2e1f75dd37e7926e4e38b9972ec15671b821bad9163"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 507,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed507-attempt1/es-priority-seed507/kpi.csv",
+      "sha256": "05f0904e70a230837e99f5f6c3ca501dbd24d4e91743c6954c78913b8d93932d"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed508-attempt1/manifest.json",
+      "sha256": "517397c711658559db1a6d978a7ac1c0887f81281fe6951e33040aaeb3182db6"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed508-attempt1/es-priority-seed508/ue-kpi.csv",
+      "sha256": "63aabb7e4ea332d73904f7bbc57ce5181d93088405d96daef0901c8340771b8e"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 508,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed508-attempt1/es-priority-seed508/kpi.csv",
+      "sha256": "12387dd0785f795156b85dfac3806b3b2053e87180feaa1bf5a39483e64be6d5"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed509-attempt1/manifest.json",
+      "sha256": "05b694e42edd091a3e4b266c019641c96a44f07e1ad9d126a4322d02b9503997"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed509-attempt1/es-priority-seed509/ue-kpi.csv",
+      "sha256": "9860d8896d715f23026486f8b4d5be9b47146ef4f7ee52767050a0a91df97696"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 509,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed509-attempt1/es-priority-seed509/kpi.csv",
+      "sha256": "3e009be5b5d4dda8e827005140cfa28c96c45daaeeb05a959aea416d9fee7476"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed510-attempt1/manifest.json",
+      "sha256": "047f06e07b1737f0710047d6ef305b1093c62db8e991b639390ef53f1221bfab"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed510-attempt1/es-priority-seed510/ue-kpi.csv",
+      "sha256": "83adb37f58c7df2f377f8c08dcf75e553929fdb0ce3c23133109edf4f4167cb7"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 510,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed510-attempt1/es-priority-seed510/kpi.csv",
+      "sha256": "f0cad26285f5354c5be1bf81e5b95d0e7f81b22451447d853366b273645234d9"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed511-attempt1/manifest.json",
+      "sha256": "f539caf81c3f10c26b96ec61cd4e8aa41cc1b56f680e1d0d65a2918a3f462e61"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed511-attempt1/es-priority-seed511/ue-kpi.csv",
+      "sha256": "efba3a03db8e056a91b92eb6041fe6b50031c741bebaf48031634f10398a9746"
+    },
+    {
+      "profile": "es-priority",
+      "seed": 511,
+      "file": "workspace/results/jsac-grasp/followon-baselines-2026-12-20/attempts/es-priority-seed511-attempt1/es-priority-seed511/kpi.csv",
+      "sha256": "91d8bb660f644b3f83b0ec8e99ef252944bed2c234e4ae10c0343cea83d56d55"
+    }
+  ]
+}

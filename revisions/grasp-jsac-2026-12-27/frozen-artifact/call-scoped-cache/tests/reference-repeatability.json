@@ -1,0 +1,8 @@
+{
+  "kpi.csv": true,
+  "ue-kpi.csv": true,
+  "commands.csv": true,
+  "conflicts.csv": true,
+  "stage1.csv": true,
+  "gate.csv": true
+}

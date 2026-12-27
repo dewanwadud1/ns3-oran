@@ -1,0 +1,72 @@
+--- original/oran-cmm-conflict-triage-nr.cc
++++ optimized/oran-cmm-conflict-triage-nr.cc
+@@ -4,6 +4,7 @@
+  * Affiliation: University College Dublin, Ireland.
+  */
+ #include "oran-cmm-conflict-triage-nr.h"
++#include "grasp-cycle-repository.h"
+ 
+ #include "oran-command-nr-2-nr-cell-parameter.h"
+ #include "oran-command-nr-2-nr-handover.h"
+@@ -664,7 +665,7 @@
+     if (m_nearRtRic == nullptr)
+         return m_rsrpQosThresholdDbm - 1.0;
+ 
+-    Ptr<OranDataRepository> data = m_nearRtRic->Data();
++    graspcache::RepositoryView data(m_nearRtRic->Data());
+     bool foundCell = false;
+     uint16_t cellId = 0;
+     std::tie(foundCell, cellId) = data->GetNrGnbCellInfo(e2NodeId);
+@@ -730,7 +731,7 @@
+     if (m_nearRtRic == nullptr)
+         return 0.0;
+ 
+-    Ptr<OranDataRepository> data = m_nearRtRic->Data();
++    graspcache::RepositoryView data(m_nearRtRic->Data());
+     bool foundCell = false;
+     uint16_t cellId = 0;
+     std::tie(foundCell, cellId) = data->GetNrGnbCellInfo(e2NodeId);
+@@ -756,7 +757,7 @@
+     if (m_nearRtRic == nullptr)
+         return 0.0;
+ 
+-    Ptr<OranDataRepository> data = m_nearRtRic->Data();
++    graspcache::RepositoryView data(m_nearRtRic->Data());
+     bool foundCell = false;
+     uint16_t cellId = 0;
+     std::tie(foundCell, cellId) = data->GetNrGnbCellInfo(e2NodeId);
+@@ -786,7 +787,7 @@
+     if (m_nearRtRic == nullptr)
+         return 0;
+ 
+-    Ptr<OranDataRepository> data = m_nearRtRic->Data();
++    graspcache::RepositoryView data(m_nearRtRic->Data());
+     bool foundCell = false;
+     uint16_t cellId = 0;
+     std::tie(foundCell, cellId) = data->GetNrGnbCellInfo(e2NodeId);
+@@ -813,7 +814,7 @@
+     if (m_nearRtRic == nullptr)
+         return out;
+ 
+-    Ptr<OranDataRepository> data = m_nearRtRic->Data();
++    graspcache::RepositoryView data(m_nearRtRic->Data());
+     const Time now = Simulator::Now();
+     const Time lookback = Seconds(m_positionLookbackSec);
+     const double horizonSec =
+@@ -1170,7 +1171,7 @@
+ 
+     if (m_nearRtRic == nullptr)
+         return;
+-    Ptr<OranDataRepository> data = m_nearRtRic->Data();
++    graspcache::RepositoryView data(m_nearRtRic->Data());
+ 
+     for (auto e2NodeId : data->GetNrGnbE2NodeIds())
+     {
+@@ -1574,6 +1575,7 @@
+     NS_ABORT_MSG_IF(m_nearRtRic == nullptr,
+                     "Attempting to run ConflictTriageNr CMM with NULL Near-RT RIC");
+ 
++    graspcache::CycleScope repositoryCycle(m_nearRtRic->Data());
+     ++m_auditBatchId;
+     std::map<Ptr<OranCommand>, std::pair<uint64_t, std::string>> auditOrigins;
+     if (m_commandAuditLogStream.is_open())

@@ -1,0 +1,13 @@
+{
+  "status": "normal-build-and-controlled-regression-passed",
+  "checkpoint": "/Users/dewanwadud/oran-docker/workspace/results/jsac-grasp/runtime-optimization-2026-12-22/checkpoint/working-source-before-promotion",
+  "files": {
+    "oran/model/oran-cmm-conflict-triage-nr.cc": "79e24c0dfa915187f4d4efdf23743edc7f496d87c09b1058ace9b0ff144bf14c",
+    "oran/model/grasp-cycle-repository.h": "1f2e3541c0e18353c02a6feb6b4405ab3412185c276ae2c3128781d378d2346e"
+  },
+  "public_class_header_unchanged": true,
+  "algorithm_models_thresholds_and_action_spaces_unchanged": true,
+  "normal_build_target": "oran-nr-jsac-grasp-simulation",
+  "working_build_paired_cycles": 36,
+  "normal_library_sha256": "1268c10288c1e883e2149d58a1499979cdbf878b8b6abdec0428c6d2708dc558"
+}

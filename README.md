@@ -4,6 +4,17 @@ model behavior based on the [O-RAN](https://www.o-ran.org) specifications.
 A conference paper that describes the model and its use in a case study can
 be found here: [https://doi.org/10.1145/3592149.3592157](https://doi.org/10.1145/3592149.3592157)
 
+
+## GRASP JSAC revision snapshot — 27 December 2026
+
+The frozen GRASP revision code, ONNX models, matched experiment protocols and
+reproduction analyses are published in
+[revisions/grasp-jsac-2026-12-27](revisions/grasp-jsac-2026-12-27).
+Use that directory for the scalar Stage 1 / Stage 2 revision and its documented
+radio/cache variants. The top-level module remains the earlier implementation.
+The revision README records the data windows, model/policy provenance, energy
+mapping and limits of reproduction.
+
 # Table of Contents
 * [Project Overview](#project-overview)
   * [Contact](#contact)

@@ -1,0 +1,29 @@
+{
+  "archive_sha256": "7aa1e09c960384ab3dc3619764aa0e4af2d21665d0480cf09ef9181e0c1b006f",
+  "radio_controller_sha256": "92fec4e4b41ee1f34c5382f78a31b7d4103d7f2bb0de174c58da7cbe871acfc0",
+  "cache_controller_sha256": "79e24c0dfa915187f4d4efdf23743edc7f496d87c09b1058ace9b0ff144bf14c",
+  "excluded_from_expanded_module_only": [
+    "build_dedup_check.log",
+    "build_registry_relabel_check.log",
+    "build_severity_blend_check.log",
+    "build_severity_prior_check.log",
+    "build_severity_revert_check.log",
+    "build_twostage_gate_check.log",
+    "console_verify_equation1_seed10.log"
+  ],
+  "reported_policy_runs": 100,
+  "common_seeds": [
+    501,
+    503,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511
+  ],
+  "additional_unreported_physical_comparator_runs": 10,
+  "scope": "Code/data snapshot publication; no policy, model, threshold, simulation or raw-result changes."
+}

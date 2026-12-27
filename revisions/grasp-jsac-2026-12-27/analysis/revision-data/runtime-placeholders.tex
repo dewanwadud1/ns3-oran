@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\centering
+\caption{\revision{GRASP execution latency.}}
+\label{tab:runtime}
+\begingroup\color{blue}\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Predictor & Cells & Stage 1 & Stage 2 & Total & ONNX subset \\
+\midrule
+DET & 13 & 0.027/0.051 & 6.870/8.945 & 6.913/8.997 & --- \\
+DET & 50 & 0.107/0.150 & 32.024/39.234 & 32.185/39.489 & --- \\
+DET & 100 & 0.215/0.288 & 82.699/95.162 & 83.011/95.700 & --- \\
+MLP & 13 & 0.028/0.055 & 7.189/10.534 & 7.227/10.578 & 0.107/0.187 \\
+MLP & 50 & 0.108/0.162 & 33.414/44.387 & 33.556/44.547 & 0.392/0.650 \\
+MLP & 100 & 0.233/0.422 & 87.451/116.094 & 87.746/116.397 & 0.813/1.447 \\
+LSTM & 13 & 0.029/0.058 & 7.179/9.165 & 7.219/9.251 & 0.266/0.412 \\
+LSTM & 50 & 0.113/0.175 & 33.784/49.217 & 33.928/49.449 & 0.995/1.415 \\
+LSTM & 100 & 0.240/0.337 & 86.439/99.064 & 86.738/99.388 & 2.003/2.554 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table*}

@@ -1,0 +1,76 @@
+{
+  "version": "matched-followon-physical-es-v1",
+  "frozen_before_new_runs": true,
+  "settings": {
+    "profiles": [
+      "physical-threshold",
+      "es-priority"
+    ],
+    "seeds": [
+      501,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511
+    ],
+    "duration": 60.0,
+    "cells": 13,
+    "ues_per_cell": 4,
+    "ue_radius_m": 180.0,
+    "es_target_w": 60.0,
+    "risk_threshold": 0.65,
+    "icic_neighbor_margin_db": 3.0,
+    "timestamped_energy": true
+  },
+  "analysis_start_s": 10,
+  "analysis_end_s": 59.5,
+  "execution_order_seed": 20261220,
+  "workers": 2,
+  "original_campaign": "results/jsac-grasp/large-validation-2026-12-09/production",
+  "policy_definitions": {
+    "physical-threshold": "Same S1 and RT-QACM backstop as full GRASP; replace Stage2 motion/learned noisy-OR risk with a current-state physical cutoff: admit eligible negative ES/ICIC representative if current served UE count is zero or current worst serving RSRP plus candidate delta is at least -95 dBm. No load term and no learned forecast; positive/ineligible proposals preserve their common path.",
+    "es-priority": "Existing baseline Method=noop: prefer ES when multiple TxPower writers compete; preserve matched xApp/control settings and original detector semantics."
+  },
+  "action_space": "Identical xApp policies, RET step 1 degree, TxPower limits/tolerance, traffic, radio, ES target, ICIC and timestamped energy settings to the ten existing complete paired seeds.",
+  "qualification": "These ten seeds were inspected before extending comparators. Paired extension is exploratory/descriptive; do not call it fresh confirmatory validation. No model retraining or result-driven parameter changes.",
+  "inference": {
+    "unit": "independent simulation seed, matched across methods",
+    "method": "descriptive paired seed differences and 95% t intervals; no superiority p-values or confirmatory decision",
+    "stopping": "Run all 40 assigned simulations; retain all failures; no outcome-driven stopping/tuning"
+  },
+  "windows": {
+    "outcomes": "UE samples in (10,59.5]; energy and delivered-byte endpoints 10 and 59.5",
+    "detector_and_proposal_metrics": "Preserve existing aggregator event window [10,59.5) for compatibility with the frozen reference CSV."
+  },
+  "model_training_partitions": {
+    "train_seeds": [
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "validation_seeds": [
+      2
+    ],
+    "test_seeds": [
+      1,
+      7
+    ]
+  },
+  "limitations": [
+    "Previously inspected seeds; descriptive paired evidence only.",
+    "Current-state threshold is an explicit comparator, not a change to GRASP.",
+    "No learned S2-only, operating sweep or runtime benchmark included.",
+    "Modeled energy; command outputs are not confirmed actuator execution."
+  ],
+  "reference_sha256": {
+    "per-run.csv": "aef623c16c8bb3c104d715bc74ec0520ccb0fa6c446cc71f8e556bb9484af31e"
+  },
+  "previous_campaign": "results/jsac-grasp/matched-extension-2026-12-17"
+}

@@ -1,0 +1,436 @@
+{
+  "kpi.csv": {
+    "left_rows": 60,
+    "right_rows": 60,
+    "first_differences": [
+      {
+        "row": 0,
+        "changed": {
+          "min_rsrp_dbm": [
+            "-102.661",
+            "-104.076"
+          ],
+          "avg_sinr_db": [
+            "31.4581",
+            "39.3194"
+          ],
+          "ee_bits_per_j": [
+            "7233.02",
+            "7289.09"
+          ],
+          "cell_throughput_mbps": [
+            "4.9536",
+            "4.992"
+          ],
+          "demand_mbps": [
+            "4.9536",
+            "4.992"
+          ],
+          "demand_capacity_ratio": [
+            "0.099072",
+            "0.09984"
+          ],
+          "net_throughput_mbps": [
+            "5.9552",
+            "5.9936"
+          ],
+          "net_worst_rsrp_dbm": [
+            "-102.661",
+            "-104.076"
+          ],
+          "net_avg_rsrp_dbm": [
+            "-83.5256",
+            "-83.2694"
+          ]
+        }
+      },
+      {
+        "row": 1,
+        "changed": {
+          "min_rsrp_dbm": [
+            "-96.4631",
+            "-95.7871"
+          ],
+          "net_throughput_mbps": [
+            "5.9552",
+            "5.9936"
+          ],
+          "net_worst_rsrp_dbm": [
+            "-102.661",
+            "-104.076"
+          ],
+          "net_avg_rsrp_dbm": [
+            "-83.5256",
+            "-83.2694"
+          ]
+        }
+      },
+      {
+        "row": 2,
+        "changed": {
+          "min_rsrp_dbm": [
+            "-75.9041",
+            "-77.0671"
+          ],
+          "net_throughput_mbps": [
+            "5.9552",
+            "5.9936"
+          ],
+          "net_worst_rsrp_dbm": [
+            "-102.661",
+            "-104.076"
+          ],
+          "net_avg_rsrp_dbm": [
+            "-83.5256",
+            "-83.2694"
+          ]
+        }
+      }
+    ]
+  },
+  "ue-kpi.csv": {
+    "left_rows": 180,
+    "right_rows": 180,
+    "first_differences": [
+      {
+        "row": 0,
+        "changed": {
+          "rsrp_dbm": [
+            "-71.6342",
+            "-67.2826"
+          ]
+        }
+      },
+      {
+        "row": 1,
+        "changed": {
+          "rsrp_dbm": [
+            "-70.8282",
+            "-74.8934"
+          ]
+        }
+      },
+      {
+        "row": 2,
+        "changed": {
+          "rsrp_dbm": [
+            "-75.9041",
+            "-69.87"
+          ]
+        }
+      }
+    ]
+  },
+  "commands.csv": {
+    "left_rows": 309,
+    "right_rows": 245,
+    "first_differences": [
+      {
+        "row": 2,
+        "changed": {
+          "enb_e2id": [
+            "4",
+            "2"
+          ]
+        }
+      },
+      {
+        "row": 3,
+        "changed": {
+          "source_xapp": [
+            "ICIC",
+            "CCO"
+          ],
+          "enb_e2id": [
+            "2",
+            "4"
+          ],
+          "value": [
+            "-1",
+            "1"
+          ]
+        }
+      },
+      {
+        "row": 4,
+        "changed": {
+          "enb_e2id": [
+            "3",
+            "1"
+          ]
+        }
+      }
+    ]
+  },
+  "conflicts.csv": {
+    "left_rows": 50,
+    "right_rows": 31,
+    "first_differences": [
+      {
+        "row": 2,
+        "changed": {
+          "enb_e2id": [
+            "4",
+            "2"
+          ]
+        }
+      },
+      {
+        "row": 3,
+        "changed": {
+          "time_s": [
+            "4",
+            "3.5"
+          ],
+          "enb_e2id": [
+            "1",
+            "4"
+          ]
+        }
+      },
+      {
+        "row": 4,
+        "changed": {
+          "icp": [
+            "RET",
+            "CIO"
+          ],
+          "conflicting": [
+            "CCO",
+            "MLB"
+          ],
+          "affected": [
+            "ICIC|MRO",
+            "MRO"
+          ],
+          "winner": [
+            "CCO",
+            "MLB"
+          ]
+        }
+      }
+    ]
+  },
+  "stage1.csv": {
+    "left_rows": 95,
+    "right_rows": 79,
+    "first_differences": [
+      {
+        "row": 2,
+        "changed": {
+          "source_xapp": [
+            "ICIC",
+            "CCO"
+          ],
+          "requested_delta_db": [
+            "-1",
+            "1"
+          ],
+          "effective_txp_dbm": [
+            "34",
+            "36"
+          ],
+          "priority": [
+            "2",
+            "3"
+          ]
+        }
+      },
+      {
+        "row": 3,
+        "changed": {
+          "enb_e2id": [
+            "3",
+            "4"
+          ],
+          "source_xapp": [
+            "ICIC",
+            "CCO"
+          ],
+          "requested_delta_db": [
+            "-1",
+            "1"
+          ],
+          "effective_txp_dbm": [
+            "34",
+            "36"
+          ],
+          "priority": [
+            "2",
+            "3"
+          ]
+        }
+      },
+      {
+        "row": 4,
+        "changed": {
+          "time_s": [
+            "3.5",
+            "4"
+          ],
+          "enb_e2id": [
+            "4",
+            "1"
+          ],
+          "current_txp_dbm": [
+            "35",
+            "36"
+          ],
+          "effective_txp_dbm": [
+            "36",
+            "37"
+          ],
+          "proposals": [
+            "1",
+            "3"
+          ],
+          "incompatible_pairs": [
+            "0",
+            "2"
+          ],
+          "compatible_retained": [
+            "1",
+            "2"
+          ],
+          "decision": [
+            "FORWARD_TO_STAGE2",
+            "SUPPRESS_INCOMPATIBLE"
+          ]
+        }
+      }
+    ]
+  },
+  "gate.csv": {
+    "left_rows": 19,
+    "right_rows": 22,
+    "first_differences": [
+      {
+        "row": 0,
+        "changed": {
+          "time_s": [
+            "3.5",
+            "4"
+          ],
+          "enb_e2id": [
+            "2",
+            "3"
+          ],
+          "source_xapp": [
+            "ICIC",
+            "ES"
+          ],
+          "affected_xapp": [
+            "CCO|ES|MLB|MRO",
+            "CCO|ICIC|MLB|MRO"
+          ],
+          "es_delta_db": [
+            "",
+            "-1"
+          ],
+          "risk_score": [
+            "0.84684",
+            "1"
+          ],
+          "p_kpi": [
+            "1",
+            "0.833333"
+          ],
+          "p_scope": [
+            "0.333333",
+            "0.25"
+          ],
+          "p_rsrp": [
+            "0.843781",
+            "1"
+          ],
+          "p_load": [
+            "0.019584",
+            "0"
+          ],
+          "p_runtime": [
+            "0.84684",
+            "1"
+          ],
+          "current_worst_rsrp_dbm": [
+            "-92.1446",
+            "-81.1618"
+          ],
+          "predicted_worst_rsrp_dbm": [
+            "-93.4378",
+            "-99.0292"
+          ],
+          "future_n_ues": [
+            "4",
+            "3"
+          ],
+          "predictor": [
+            "deterministic-warmup",
+            "lstm"
+          ]
+        }
+      },
+      {
+        "row": 1,
+        "changed": {
+          "time_s": [
+            "3.5",
+            "4"
+          ],
+          "enb_e2id": [
+            "3",
+            "1"
+          ],
+          "p_scope": [
+            "0.25",
+            "0.416667"
+          ],
+          "p_load": [
+            "0.099072",
+            "0.119872"
+          ],
+          "current_worst_rsrp_dbm": [
+            "-82.291",
+            "-107.133"
+          ],
+          "predicted_worst_rsrp_dbm": [
+            "-100.517",
+            "-96.4033"
+          ],
+          "future_n_ues": [
+            "3",
+            "5"
+          ],
+          "predictor": [
+            "deterministic-warmup",
+            "lstm"
+          ]
+        }
+      },
+      {
+        "row": 2,
+        "changed": {
+          "time_s": [
+            "4",
+            "4.5"
+          ],
+          "p_load": [
+            "0.019584",
+            "0.388608"
+          ],
+          "current_worst_rsrp_dbm": [
+            "-92.1446",
+            "-84.1075"
+          ],
+          "predicted_worst_rsrp_dbm": [
+            "-99.5719",
+            "-95.8253"
+          ],
+          "current_n_ues": [
+            "3",
+            "2"
+          ]
+        }
+      }
+    ]
+  }
+}

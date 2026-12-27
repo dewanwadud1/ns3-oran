@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "model": "det",
+      "cells": 13,
+      "cycles": 48,
+      "bit_exact_commands": true,
+      "byte_exact_gate_stage1": true,
+      "events_counts_actors_and_fallback_equal": true
+    },
+    {
+      "model": "mlp",
+      "cells": 13,
+      "cycles": 48,
+      "bit_exact_commands": true,
+      "byte_exact_gate_stage1": true,
+      "events_counts_actors_and_fallback_equal": true
+    },
+    {
+      "model": "lstm",
+      "cells": 13,
+      "cycles": 48,
+      "bit_exact_commands": true,
+      "byte_exact_gate_stage1": true,
+      "events_counts_actors_and_fallback_equal": true
+    },
+    {
+      "model": "det",
+      "cells": 50,
+      "cycles": 16,
+      "bit_exact_commands": true,
+      "byte_exact_gate_stage1": true,
+      "events_counts_actors_and_fallback_equal": true
+    },
+    {
+      "model": "mlp",
+      "cells": 50,
+      "cycles": 16,
+      "bit_exact_commands": true,
+      "byte_exact_gate_stage1": true,
+      "events_counts_actors_and_fallback_equal": true
+    },
+    {
+      "model": "lstm",
+      "cells": 50,
+      "cycles": 16,
+      "bit_exact_commands": true,
+      "byte_exact_gate_stage1": true,
+      "events_counts_actors_and_fallback_equal": true
+    }
+  ],
+  "total_paired_cycles": 192
+}

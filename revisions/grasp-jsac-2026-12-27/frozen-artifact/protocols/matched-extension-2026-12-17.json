@@ -1,0 +1,82 @@
+{
+  "version": "matched-extension-v1-frozen-existing-weights",
+  "frozen_before_new_runs": true,
+  "settings": {
+    "profiles": [
+      "static-priority",
+      "qacm-only",
+      "mlp",
+      "lstm"
+    ],
+    "seeds": [
+      501,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511
+    ],
+    "duration": 60.0,
+    "cells": 13,
+    "ues_per_cell": 4,
+    "ue_radius_m": 180.0,
+    "es_target_w": 60.0,
+    "risk_threshold": 0.65,
+    "icic_neighbor_margin_db": 3.0,
+    "timestamped_energy": true
+  },
+  "analysis_start_s": 10,
+  "analysis_end_s": 59.5,
+  "execution_order_seed": 20261217,
+  "workers": 2,
+  "original_campaign": "results/jsac-grasp/large-validation-2026-12-09/production",
+  "policy_definitions": {
+    "static-priority": "No GRASP; existing Method=priority selected for every multiwriter TxPower batch, no tolerate/defer; CCO > ICIC > ES, fixed priority; single-writer pass-through.",
+    "qacm-only": "No GRASP; original Method=qacm, tolerate/defer thresholds zero; existing scaling mitigation for every multiwriter TxPower batch. Not a verified reproduction of published QACM optimization.",
+    "mlp": "Full unchanged Stage1 + learned MLP Stage2 + original RT-QACM backstop; frozen existing MLP weights.",
+    "lstm": "Full unchanged Stage1 + learned LSTM Stage2 + original RT-QACM backstop; frozen existing LSTM weights with original deterministic warmup."
+  },
+  "action_space": "Identical xApp policies, RET step 1 degree, TxPower limits/tolerance, traffic, radio, ES target, ICIC and timestamped energy settings to the ten existing complete paired seeds.",
+  "qualification": "These ten seeds were inspected before extending comparators. Paired extension is exploratory/descriptive; do not call it fresh confirmatory validation. No model retraining or result-driven parameter changes.",
+  "inference": {
+    "unit": "independent simulation seed, matched across methods",
+    "method": "descriptive paired seed differences and 95% t intervals; no superiority p-values or confirmatory decision",
+    "stopping": "Run all 40 assigned simulations; retain all failures; no outcome-driven stopping/tuning"
+  },
+  "windows": {
+    "outcomes": "UE samples in (10,59.5]; energy and delivered-byte endpoints 10 and 59.5",
+    "detector_and_proposal_metrics": "Preserve existing aggregator event window [10,59.5) for compatibility with the frozen reference CSV."
+  },
+  "model_training_partitions": {
+    "train_seeds": [
+      3,
+      4,
+      5,
+      6,
+      8
+    ],
+    "validation_seeds": [
+      2
+    ],
+    "test_seeds": [
+      1,
+      7
+    ]
+  },
+  "limitations": [
+    "Ten previously inspected complete-case seeds do not repair the original 20-seed campaign failure/stopping limitations.",
+    "Learned Stage2-only, physical-threshold, ES-priority, sensitivity, cross-cell attribution and runtime benchmarks are not included in these four requested variants.",
+    "All four original xApp ONNX switches remain at their original false defaults; learning varies only in Stage2.",
+    "Modeled RU energy is not hardware power; generated outputs are not confirmed actuator execution.",
+    "Static priority uses a separately compiled entry point exposing an existing CMM method; unchanged core and frozen libraries; verify reference-mode CSV parity before production."
+  ],
+  "reference_sha256": {
+    "results.json": "535bc923aa1f473f5af02a1f0217046e4b6d88c70f532d6f8956e2e19caee7bf",
+    "intervention-audit-2026-12-17.json": "2fcf4a5815527701fa124104a24cab98b8cb8b6028ee28c0c044c9f53802a75d",
+    "per-run.csv": "aa051e0a692078c74aaaa450573a0048181a420872b610905e5fc9d4167f9e2f"
+  }
+}
